@@ -1,10 +1,15 @@
-# Builds the site and publishes it to GitHub Pages on every push to main.
+# Builds the site and publishes it to GitHub Pages on every push to main, and within the hour of each new Murmur
+# release: every hour it compares the newest release of the app with the version the live site was built with
+# (release.txt), and builds again only when they differ. So the Mac and Windows download links, the version and the
+# sizes on the built pages follow each release with nothing to do by hand.
 # One-time setup: repo Settings → Pages → Build and deployment → Source: GitHub Actions.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -14,10 +19,30 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
+  # On the hourly run only: is there a release the live site doesn't show yet?
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.compare.outputs.build }}
+    steps:
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "${{ github.event_name }}" != "schedule" ]]; then echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          newest=$(gh api repos/shubhamsWEB/murmur-app/releases/latest --jq '.tag_name' | sed 's/^v//')
+          site=$(gh api "repos/${{ github.repository }}/pages" --jq '.html_url' 2>/dev/null || true)
+          site=${site:-https://usemurmur.live/}
+          live=$(curl -fsS "${site%/}/release.txt" 2>/dev/null | tr -d '[:space:]' || true)
+          echo "newest release: ${newest:-?}, live site: ${live:-?}"
+          if [[ -n "$newest" && "$newest" != "$live" ]]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
+
   build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
     runs-on: ubuntu-latest
     outputs:
       site: ${{ steps.pages.outputs.base_url }}

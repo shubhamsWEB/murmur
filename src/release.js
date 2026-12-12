@@ -1,4 +1,4 @@
-/* global __MURMUR_VERSION__, __MURMUR_DMG_MB__ */
+/* global __MURMUR_VERSION__, __MURMUR_DMG_MB__, __MURMUR_WINDOWS_MB__ */
 import { useEffect, useState } from "react";
 
 // Murmur is published as GitHub releases of the app repo. Each release carries Murmur.dmg, so this link always
@@ -32,12 +32,12 @@ export function useRelease() {
   return { ...release, sizeText: release.sizeMB ? `${release.sizeMB} MB` : null };
 }
 
-// Murmur for Windows: Murmur-Windows-Setup.exe in the newest release, which carries both apps from 1.4.0 on. Until a
-// release has it, the newest Windows beta's (releases tagged windows-…, never "latest", so the Mac link above is
-// untouched). The page looks when it opens; this link is the fallback.
+// Murmur for Windows: Murmur-Windows-Setup.exe in the newest release, which carries both apps from 1.4.0 on. This is
+// the link before the page has heard from GitHub, and when GitHub doesn't answer (it allows a visitor 60 questions an
+// hour), so it must be the newest release too: never an old beta.
 export const windowsInstaller = "Murmur-Windows-Setup.exe";
 export const windowsDownloadUrl = import.meta.env.VITE_WINDOWS_DOWNLOAD_URL
-  || `${releasesUrl}/download/windows-beta-1/${windowsInstaller}`;
+  || `${releasesUrl}/latest/download/${windowsInstaller}`;
 
 // The newest 30 releases from GitHub, asked for once however many parts of the page want them (GitHub allows a
 // visitor 60 questions an hour). Null when GitHub doesn't answer.
@@ -50,7 +50,7 @@ export function releaseList() {
 }
 
 export function useWindowsRelease() {
-  const [release, setRelease] = useState({ url: windowsDownloadUrl, page: `${releasesUrl}/tag/windows-beta-1`, sizeMB: null, beta: true });
+  const [release, setRelease] = useState({ url: windowsDownloadUrl, page: `${releasesUrl}/latest`, sizeMB: __MURMUR_WINDOWS_MB__, beta: false });
   useEffect(() => {
     let cancelled = false;
     releaseList()
