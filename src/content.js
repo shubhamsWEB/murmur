@@ -136,7 +136,7 @@ export const parity = [
   ["Search your files by what’s inside them", true, true],
   ["Photos by what they show", true, "Words in images"],
   ["Terminal commands", true, "PowerShell"],
-  ["Read the screen, click and scroll for you", true, false],
+  ["Read the screen, click and scroll for you", true, "Read and click"],
   ["Memory: people, promises, plans", true, false],
   ["Meeting notes and live answers", true, true],
   ["Hidden from screen sharing", true, true],

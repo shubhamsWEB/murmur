@@ -253,6 +253,24 @@ kbd + kbd { margin-left: 3px; }
 .hero-lede { max-width: 34em; margin-top: 24px; color: var(--ink-2); font-size: clamp(18px, 1.5vw, 21px); text-wrap: pretty; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
 .hero-meta { margin-top: 18px; color: var(--ink-3); font-size: 15px; }
+/* The stamp, and beside it the startup programme Murmur is part of: straight and quieter, so the release stays the
+   loud one. */
+.hero-stamps { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 26px; }
+.hero2 .hero-stamps .stamp { margin-bottom: 0; }
+.backed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--ink-3);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.backed::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); }
+.backed:hover { border-color: var(--ink); color: var(--ink); }
 .hero-collage { position: relative; height: 540px; }
 .block-coral { position: absolute; right: 4%; top: 6%; width: 62%; height: 56%; background: var(--coral); transform: rotate(4deg); }
 .block-yellow { position: absolute; left: 0; bottom: 10%; width: 46%; height: 30%; background: var(--yellow); transform: rotate(-3deg); }
@@ -566,6 +584,14 @@ kbd + kbd { margin-left: 3px; }
 .get .bird { width: 60px; }
 .get-version { font: 600 28px/1 var(--slab); }
 .get .note { margin: 0 0 8px; }
+/* One-line install commands under the download buttons. */
+.terminal-line { display: grid; gap: 6px; width: 100%; margin: -4px 0 6px; }
+.terminal-label { font-size: 13px; color: var(--ink-3); }
+.terminal-row { display: flex; align-items: stretch; gap: 0; width: 100%; border: 1.5px solid var(--ink); border-radius: 8px; overflow: hidden; background: var(--ink); }
+.terminal-row code { flex: 1; min-width: 0; padding: 9px 12px; font: 500 12.5px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--paper); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.terminal-row button { flex: none; padding: 0 14px; border: 0; border-left: 1.5px solid var(--ink-2); background: var(--paper); color: var(--ink); font: 600 13px/1 inherit; cursor: pointer; }
+.terminal-row button:hover { background: var(--paper-2); }
+.terminal-row button:focus-visible { outline: 2px solid var(--coral); outline-offset: -3px; }
 
 /* Releases: a pen line that draws itself down the page. */
 .timeline { position: relative; isolation: isolate; margin: 0 0 28px 8px; }

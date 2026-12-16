@@ -10,6 +10,7 @@ export const featured = "1.9";
 // up from its notes); a line here only words it better. The full notes live on GitHub
 // (scripts/release-notes/<version>.md in the app repo).
 export const recentReleases = [
+  ["1.9.11", "16 Dec 2026", "Commands check their own work: screenshots saved as files with private details covered, files attached through a page’s own button, dialogs read before anything is chosen, and your own click takes back control. On Windows, Murmur now reads the screen and clicks."],
   ["1.9.0", "23 Nov 2026", "Tap to write: one tap of the key in a text box and Murmur writes the reply, never sending it. A tour of the app, and memory kept as a page for each person and project, shared with your AI apps. On the Mac."],
   ["1.8.1", "21 Nov 2026", "Fix grammar: an optional switch that corrects the grammar of what you dictate, and nothing else."],
   ["1.8.0", "19 Nov 2026", "Meeting notes: Murmur listens to your call, keeps notes and drafts answers you can read out, hidden from screen sharing. Sarvam for Indian languages, and commands that learn from their mistakes. On Mac and Windows."],

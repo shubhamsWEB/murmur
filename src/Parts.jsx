@@ -8,6 +8,8 @@ import { guides } from "./guides";
 // The pieces every page shares: the bar at the top, the footer, the download buttons and the section headings.
 
 export const github = "https://github.com/shubhamsWEB/murmur-app";
+// The startup programme Murmur was accepted into (December 2026), named under the hero and in the footer.
+export const sarvamProgram = "https://www.sarvam.ai/startup-program";
 const base = import.meta.env.BASE_URL;
 // An address on this site, from a path like "/voice-typing-mac/".
 export const sitePath = (path) => `${base}${path.replace(/^\//, "")}`;
@@ -120,7 +122,7 @@ export function SiteFooter({ actions, current, sky = null }) {
         </ul>
       </nav>
       <div className="footer-meta">
-        <p>Murmur is free and open source under the MIT licence. Made by <a href="https://shubhamsweb.netlify.app/">Shubham Agrawal</a>.</p>
+        <p>Murmur is free and open source under the MIT licence. Made by <a href="https://shubhamsweb.netlify.app/">Shubham Agrawal</a>, and part of the <a href={sarvamProgram}>Sarvam Startup Program</a>.</p>
         <a href={github}>Source code on GitHub</a>
       </div>
     </footer>

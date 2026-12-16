@@ -49,7 +49,7 @@ export const guides = [
       {
         h2: "Where Wispr Flow may suit you better",
         paragraphs: [
-          "Murmur has no phone app; it’s for your Mac and your PC. On a Mac it needs Apple silicon and macOS 14 or later. On Windows it does dictation, AI cleanup, voice commands and file search; reading your screen, sending messages and memory are on the Mac for now. If you dictate mostly on your phone, a service that syncs across devices may suit you better.",
+          "Murmur has no phone app; it’s for your Mac and your PC. On a Mac it needs Apple silicon and macOS 14 or later. On Windows it does dictation, AI cleanup, voice commands, file search and meeting notes, and reads your screen and clicks for you; sending messages and memory are on the Mac for now. If you dictate mostly on your phone, a service that syncs across devices may suit you better.",
         ],
       },
     ],
