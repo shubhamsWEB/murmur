@@ -181,13 +181,13 @@ export const links = [["#features", "Features"], ["#meetings", "Meetings"], ["#m
 // The top of the page: one sentence, said seven ways. Each is a tab under the fn key, and the headline's last word.
 // Made-up people.
 export const heroModes = [
-  { id: "type", tab: "Write", word: "typed.", label: "You say", said: "Running ten minutes late, start without me.", pill: "Typed into Slack" },
-  { id: "reply", tab: "Reply", word: "written.", label: "You jot in the reply box, then tap fn", said: "yes but after 5", pill: "Written in, not sent" },
-  { id: "ask", tab: "Ask", word: "answered.", label: "You say", said: "What does this email want from me, and by when?", pill: "Read from your screen" },
-  { id: "do", tab: "Do", word: "done.", label: "You say", said: "Send my resume to Arjun on WhatsApp.", pill: "Sent to Arjun on WhatsApp", hold: 6400 },
-  { id: "find", tab: "Find", word: "found.", label: "You say", said: "The clause about pets in the lease.", pill: "Opened Lease 2025.pdf" },
-  { id: "meet", tab: "Meet", word: "noted.", label: "On your call, Priya asks", said: "How would you rate-limit the public API?", pill: "Only you can see this" },
-  { id: "recall", tab: "Remember", word: "remembered.", label: "You say", said: "When’s my flight?", pill: "From your booking email" },
+  { id: "type", tab: "Write", word: "typed.", label: "You say", said: "Running ten minutes late, start without me.", pill: "Typed into Slack", caption: "Murmur types where your cursor is, in any app you can type in." },
+  { id: "reply", tab: "Reply", word: "written.", label: "You jot in the reply box, then tap fn", said: "yes but after 5", pill: "Written in, not sent", caption: "It reads the conversation and writes your reply in the box. On the Mac for now." },
+  { id: "ask", tab: "Ask", word: "answered.", label: "You say", said: "What does this email want from me, and by when?", pill: "Read from your screen", caption: "It reads what’s on screen and answers in a panel beside your work." },
+  { id: "do", tab: "Do", word: "done.", label: "You say", said: "Send my resume to Arjun on WhatsApp.", pill: "Waiting for your yes", hold: 6400, caption: "It finds the file, opens the chat, shows you the message and sends it once you say yes." },
+  { id: "find", tab: "Find", word: "found.", label: "You say", said: "The clause about pets in the lease.", pill: "Opened Lease 2025.pdf", caption: "It searches inside your documents and photos, in the folders you choose." },
+  { id: "meet", tab: "Meet", word: "noted.", label: "On your call, Priya asks", said: "How would you rate-limit the public API?", pill: "Only you can see this", caption: "No bot joins the call. The notes and transcript are saved when it ends." },
+  { id: "recall", tab: "Remember", word: "remembered.", label: "You say", said: "When’s my flight?", pill: "From your booking email", caption: "It remembers people, promises and plans from the apps you turn on. On the Mac for now." },
 ];
 
 // Under the headline: the four things to know before anything else.

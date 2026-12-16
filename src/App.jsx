@@ -352,7 +352,7 @@ export default function App() {
         <Hero
           stamp={<a className="backed-pill" href={sarvamProgram}><span aria-hidden="true" />Part of the Sarvam Startup Program</a>}
           actions={isWindows ? <>{win}{mac}</> : <>{mac}{win}</>}
-          install={<TerminalLine prompt className="on-dark" command={isWindows ? "irm https://usemurmur.live/install.ps1 | iex" : "curl -fsSL https://usemurmur.live/install.sh | sh"} />}
+          install={<TerminalLine prompt className="inline" command={isWindows ? "irm https://usemurmur.live/install.ps1 | iex" : "curl -fsSL https://usemurmur.live/install.sh | sh"} />}
           meta={<>Free and open source under MIT, with no account. For Apple silicon Macs on macOS 14 or later, and Windows 10 and 11. <a href="#film">Watch the film, {length.clock}</a></>}
         />
 
