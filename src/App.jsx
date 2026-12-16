@@ -1,20 +1,19 @@
 import { useState } from "react";
 import Film from "./Film";
-import Flock from "./Flock";
 import Hero from "./Hero";
-import { Bird } from "./Bird";
-import { Check, DownloadButton, Head, SiteFooter, SiteHeader, github, sarvamProgram, sitePath, useOnWindows } from "./Parts";
+import { Check, DownloadButton, Head, SiteFooter, SiteHeader, TerminalLine, github, sarvamProgram, sitePath, useOnWindows } from "./Parts";
+import { Features, Install, OpenSource, RunsOn } from "./Overview";
 import { AgentMemoryScene, CleanupScene, DictateScene, MemoryScene, ReadScene, ReplyScene, SearchScene, Shortcuts, TaskScene } from "./Scenes";
 import { Cut, Hi, Mark, Note } from "./Collage";
 import { downloadUrl, releasesUrl, repo, useRelease, useWindowsRelease } from "./release";
-import { featured, useRecentReleases } from "./releases";
+import { useRecentReleases } from "./releases";
 import { comparedOn } from "./guides";
 import Meetings from "./Meetings";
 import { film, length } from "./launch";
 import { useScrollMotion } from "./motion";
 import {
-  dictation, flow, freeReasons, heroPhrases, jobs, learns, memoryExamples, memorySources, memoryTools, memoryTrust, models, parity, privacyLedger, proof,
-  questions, receipt, replyPoints, spoken, steps, ways, whatsNew, writePoints,
+  dictation, flow, freeReasons, jobs, learns, memoryExamples, memorySources, memoryTools, memoryTrust, models, parity, privacyLedger,
+  questions, receipt, replyPoints, spoken, ways, whatsNew, writePoints,
 } from "./content";
 
 const openSource = [
@@ -330,23 +329,6 @@ function Details({ isWindows, recentReleases }) {
   );
 }
 
-/** A one-line install command: selectable, with a button that copies it. */
-function TerminalLine({ label, command }) {
-  const [copied, setCopied] = useState(false);
-  const copy = () => {
-    navigator.clipboard?.writeText(command).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {});
-  };
-  return (
-    <div className="terminal-line">
-      <span className="terminal-label">{label}</span>
-      <div className="terminal-row">
-        <code>{command}</code>
-        <button type="button" onClick={copy} aria-label={`Copy: ${command}`}>{copied ? "Copied" : "Copy"}</button>
-      </div>
-    </div>
-  );
-}
-
 export default function App() {
   const { version, sizeText } = useRelease();
   const windows = useWindowsRelease();
@@ -368,19 +350,14 @@ export default function App() {
 
       <main id="main">
         <Hero
-          stamp={<div className="hero-stamps">
-            <a className="stamp" href="#reply">New in {featured}: tap to write</a>
-            <a className="backed" href={sarvamProgram}>Part of the Sarvam Startup Program</a>
-          </div>}
-          actions={<>{isWindows ? <>{win}{mac}</> : <>{mac}{win}</>}<a className="watch" href="#film"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg></span>Watch the film, {length.clock}</a></>}
-          meta="Free and open source, with no account. Mac with Apple silicon on macOS 14 or later, or Windows 10 and 11."
+          stamp={<a className="backed-pill" href={sarvamProgram}><span aria-hidden="true" />Part of the Sarvam Startup Program</a>}
+          actions={isWindows ? <>{win}{mac}</> : <>{mac}{win}</>}
+          install={<TerminalLine prompt className="on-dark" command={isWindows ? "irm https://usemurmur.live/install.ps1 | iex" : "curl -fsSL https://usemurmur.live/install.sh | sh"} />}
+          meta={<>Free and open source under MIT, with no account. For Apple silicon Macs on macOS 14 or later, and Windows 10 and 11. <a href="#film">Watch the film, {length.clock}</a></>}
         />
 
-        <section className="proof" aria-label="Murmur in four lines">
-          {proof.map(([title, text], i) => (
-            <div key={title} data-reveal data-delay={i * 80}><h2>{title}</h2><p>{text}</p></div>
-          ))}
-        </section>
+        <RunsOn />
+        <Features />
 
         <Write />
         <AskAndDo />
@@ -396,26 +373,8 @@ export default function App() {
         <Free />
         <Privacy />
 
-        <section className="block" id="install" aria-labelledby="install-title">
-          <Head id="install-title" title="Set up in" hi="five minutes" lede="Download it, choose how you speak, and hold the key. There’s no account to make." />
-          <div className="two wide-left">
-            <ol className="steps">
-              {steps.map(([title, detail], i) => <li key={title} data-reveal data-delay={i * 70}><strong>{title}</strong><span>{detail}</span></li>)}
-            </ol>
-            <div className="get scrap taped" data-reveal>
-              <Bird />
-              <p className="get-version">Murmur {shownVersion}</p>
-              <DownloadButton os="mac" href={downloadUrl} />
-              <p className="note">{sizeText ? `${sizeText}. ` : ""}Apple silicon, macOS 14 or later. From then on Murmur updates itself.</p>
-              <TerminalLine label="Or in Terminal" command="curl -fsSL https://usemurmur.live/install.sh | sh" />
-              <DownloadButton os="windows" href={windows.url} quiet />
-              <p className="note">Windows 10 and 11, 64-bit{windows.sizeText ? `, ${windows.sizeText}` : ""}. The installer isn’t code-signed yet: if SmartScreen warns, click More info, then Run anyway.</p>
-              <TerminalLine label="Or in PowerShell, with no SmartScreen step" command="irm https://usemurmur.live/install.ps1 | iex" />
-              <p className="note">Both lines check the download against the release’s SHA-256 sums before installing anything.</p>
-              <a className="text-link" href={github}>Source code on GitHub</a>
-            </div>
-          </div>
-        </section>
+        <OpenSource version={shownVersion} recentReleases={recentReleases} />
+        <Install version={shownVersion} sizeText={sizeText} windows={windows} />
 
         <Details isWindows={isWindows} recentReleases={recentReleases} />
 
@@ -432,7 +391,7 @@ export default function App() {
         </section>
       </main>
 
-      <SiteFooter actions={<>{mac}{win}</>} current="/" sky={<Flock phrases={heroPhrases} color="rgba(251, 248, 240, 0.9)" />} />
+      <SiteFooter actions={<>{mac}{win}</>} current="/" />
     </>
   );
 }

@@ -176,15 +176,16 @@ export const questions = (macSize, windowsSize) => [
   ["Why does Windows warn about the installer?", "The Windows installer isn’t code-signed yet. If Chrome blocks the download, choose Keep in its downloads. If SmartScreen says it protected your PC, click More info, then Run anyway. The Mac app is signed by Apple and opens without a warning."],
 ];
 
-export const links = [["#write", "Write"], ["#ask", "Ask and do"], ["#meetings", "Meetings"], ["#memory", "Memory"], ["#free", "Free"], ["#privacy", "Privacy"], ["#questions", "Questions"]];
+export const links = [["#features", "Features"], ["#meetings", "Meetings"], ["#memory", "Memory"], ["#privacy", "Privacy"], ["#open-source", "Open source"], ["#questions", "Questions"]];
 
-// The top of the page: one sentence, said five ways. Each is a tab on the demo beside the headline, and the
-// headline's last word. Made-up people.
+// The top of the page: one sentence, said seven ways. Each is a tab under the fn key, and the headline's last word.
+// Made-up people.
 export const heroModes = [
   { id: "type", tab: "Write", word: "typed.", label: "You say", said: "Running ten minutes late, start without me.", pill: "Typed into Slack" },
   { id: "reply", tab: "Reply", word: "written.", label: "You jot in the reply box, then tap fn", said: "yes but after 5", pill: "Written in, not sent" },
   { id: "ask", tab: "Ask", word: "answered.", label: "You say", said: "What does this email want from me, and by when?", pill: "Read from your screen" },
   { id: "do", tab: "Do", word: "done.", label: "You say", said: "Send my resume to Arjun on WhatsApp.", pill: "Sent to Arjun on WhatsApp", hold: 6400 },
+  { id: "find", tab: "Find", word: "found.", label: "You say", said: "The clause about pets in the lease.", pill: "Opened Lease 2025.pdf" },
   { id: "meet", tab: "Meet", word: "noted.", label: "On your call, Priya asks", said: "How would you rate-limit the public API?", pill: "Only you can see this" },
   { id: "recall", tab: "Remember", word: "remembered.", label: "You say", said: "When’s my flight?", pill: "From your booking email" },
 ];
@@ -308,4 +309,36 @@ export const meetingApps = ["Zoom", "Microsoft Teams", "Google Meet", "Slack hud
 export const meetingCompared = [
   ["Cluely", "/cluely-alternative/"], ["Granola", "/granola-alternative/"], ["Otter", "/otter-alternative/"],
   ["Fireflies", "/fireflies-alternative/"], ["Fathom", "/fathom-alternative/"], ["Final Round AI", "/final-round-ai-alternative/"],
+];
+
+// The overview under the hero: the seven things the key does, each with where it works ([Mac, Windows]: true, or a
+// short note), from the parity table above, and the part of the page that tells more.
+export const features = [
+  { id: "write", name: "Write", more: "#write", wide: true, title: "Write as fast as you talk, in any app.",
+    text: "Murmur types where your cursor is. Your words go in as you said them, and AI cleanup is there when you want it. English, Hinglish and 25 European languages run on your computer; Hindi and 20 more Indian languages work with a Sarvam key.",
+    on: [true, true] },
+  { id: "reply", name: "Reply", more: "#reply", title: "Tap once and the reply is written.",
+    text: "Click in a reply box and tap fn. Murmur reads the conversation above and writes your answer, or turns your note into the message. Nothing is sent: it waits in the box for you.",
+    on: [true, false] },
+  { id: "ask", name: "Ask", more: "#ask", title: "Ask about what’s on your screen.",
+    text: "“What does this email want from me?” Murmur reads the window in front of you and answers beside it. Select text and it rewrites, translates or sums it up.",
+    on: [true, true] },
+  { id: "do", name: "Do", more: "#ask", wide: true, title: "Hand it the whole job.",
+    text: "It opens apps and sites, clicks, types and fills in forms, then checks its own work. Before it sends, deletes or runs a script it asks you, and anything that pays always asks. Press Esc to stop it at any step.",
+    on: [true, "Reads and clicks"] },
+  { id: "find", name: "Find", more: "#ask", title: "Find a file by what’s in it.",
+    text: "Describe it the way you remember it. Murmur searches inside documents, PDFs, photos and recordings in the folders you choose, and opens the best match.",
+    on: [true, true] },
+  { id: "meet", name: "Meetings", more: "#meetings", title: "Notes from every call, with no bot.",
+    text: "Zoom, Teams or Meet. Murmur writes down what’s said, what was decided and who does what, and drafts an answer when someone asks you something. Its panel is hidden from screen sharing.",
+    on: [true, true] },
+  { id: "remember", name: "Remember", more: "#memory", title: "It remembers your work, so you don’t have to.",
+    text: "People, promises and plans, from the apps you turn on. It’s one file on your Mac, every line can be forgotten, and Claude Code, Cursor and other AI tools on your Mac can read it.",
+    on: [true, false] },
+];
+
+// Under the hero: what Murmur runs on.
+export const runsOn = [
+  ["Commands run on the model you pick", ["Murmur Agent", "Ollama", "Anthropic", "OpenAI", "Sarvam"], "Murmur Agent and Ollama run on your computer."],
+  ["Speech and file search", ["NVIDIA Parakeet", "EmbeddingGemma", "Sarvam Saaras"], "Parakeet and EmbeddingGemma run on your computer. Saaras is online, for Indian languages."],
 ];
