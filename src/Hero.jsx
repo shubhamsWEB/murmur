@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Bird, Pill } from "./Bird";
-import { Cut, Hi, Note } from "./Collage";
-import { Face, people } from "./Meetings";
+import { Bird } from "./Bird";
 import { heroModes } from "./content";
 
-// The top of the page. The headline's last word and the demo beside it change together: what you say, and what
-// Murmur does with it, five ways. It plays by itself while it's on screen; a tab picks one and stops the tour.
-// Before the page's script runs, and for people who've asked for less motion, it shows the first one, finished.
+// The top of the page: one sentence said seven ways, and Murmur doing each one in a Mac window. A tab changes the
+// headline's last word, what you say, and what happens on the screen. It plays by itself while it's on screen; a tab
+// picks one and stops the tour. Before the page's script runs, and for people who've asked for less motion, it shows
+// the first one, finished. Every name is made up.
 
 function useOnScreen(ref) {
   const [seen, setSeen] = useState(true);
@@ -33,127 +32,196 @@ function useTyped(text, key, on) {
   return text.slice(0, count);
 }
 
-const Bar = ({ title }) => (
-  <div className="win-bar"><span className="lights"><i /><i /><i /></span><span className="win-title">{title}</span></div>
-);
+const Caret = () => <span className="caret" aria-hidden="true" />;
 
-function TypeSurface({ done }) {
+function Window({ title, className = "", dark = false, children }) {
   return (
-    <div className="win hd-win">
-      <Bar title="Slack, #launch" />
-      <div className="win-body hd-chat">
-        <p className="hd-msg"><b>Priya</b>Standup in five. Is everyone here?</p>
-        <p className="hd-msg"><b>Arjun</b>I’m in.</p>
-        <p className="hd-compose">
-          {done ? <span className="arrive">Running ten minutes late, start without me.</span> : <span className="caret" />}
-        </p>
-      </div>
+    <div className={`hs-win${dark ? " dark" : ""} ${className}`}>
+      <div className="hs-bar"><span className="hs-lights" aria-hidden="true"><i /><i /><i /></span><span className="hs-title">{title}</span></div>
+      {children}
     </div>
   );
 }
 
-function ReplySurface({ phase }) {
+function Panel({ head, className = "", children, foot }) {
   return (
-    <div className="win hd-win">
-      <Bar title="WhatsApp, Priya Shah" />
-      <div className="win-body hd-chat">
-        <p className="hd-msg"><b>Priya</b>Can you join the Acme review at 4?</p>
-        <p className="hd-compose">
-          {phase === 2 ? <span className="arrive">Yes, I can join, but only after 5. Does that work?</span> : <span className="caret" />}
-        </p>
-      </div>
+    <div className={`hs-panel ${className}`}>
+      <div className="hs-panel-head">{head}</div>
+      {children}
+      {foot && <div className="hs-panel-foot">{foot}</div>}
     </div>
   );
 }
 
-function AskSurface({ phase }) {
+const Face = ({ letter, tint }) => <span className={`hs-face ${tint}`} aria-hidden="true">{letter}</span>;
+const Murmur = ({ children }) => <><Bird />{children}</>;
+
+function Write({ phase }) {
   return (
-    <div className="win hd-win doc">
-      <Bar title="Mail, from Priya Shah" />
-      <div className="win-body">
-        <div className="doc-page">
-          <p className="doc-head">The Q3 deck</p>
-          {Array.from({ length: 8 }, (_, i) => <i key={i} className="doc-line" style={{ width: `${90 - (i % 4) * 11}%` }} />)}
+    <Window title="# launch" className="hs-chat-win">
+      <div className="hs-chat">
+        <div className="hs-side" aria-hidden="true">
+          <b>Lighthouse</b><span># general</span><span className="on"># launch</span><span># design</span><span># random</span>
+          <em>Messages</em><span>Priya</span><span>Arjun</span>
         </div>
-        <aside className={`answer${phase === 2 ? " shown" : ""}${phase === 1 ? " thinking" : ""}`}>
-          <p className="answer-head"><Bird />What she needs</p>
+        <div className="hs-thread">
           <ul>
+            <li><Face letter="P" tint="peach" /><div><b>Priya</b> <time>9:02</time><p>Standup in five. Is everyone here?</p></div></li>
+            <li><Face letter="A" tint="sage" /><div><b>Arjun</b> <time>9:02</time><p>I’m in.</p></div></li>
+            <li><Face letter="M" tint="lilac" /><div><b>Meera</b> <time>9:03</time><p>Joining from the cab, two minutes.</p></div></li>
+          </ul>
+          <p className="hs-compose">{phase === 2 ? <span className="arrive">Running ten minutes late, start without me.</span> : <Caret />}</p>
+        </div>
+      </div>
+    </Window>
+  );
+}
+
+function Reply({ phase }) {
+  return (
+    <Window title="Priya Shah" className="hs-reply-win">
+      <div className="hs-dm">
+        <div className="hs-dm-thread"><span className="hs-day">Today</span><p className="hs-bubble">Can you join the Acme review at 4? <time>3:12</time></p></div>
+        <div className="hs-dm-foot">
+          {phase === 2 && <span className="hs-chip arrive"><Bird />Written from your note “yes but after 5”</span>}
+          <p className="hs-compose">{phase === 2 ? <span className="arrive">Yes, I can join, but only after 5. Does that work?</span> : <>yes but after 5{phase === 0 && <Caret />}</>}</p>
+          {phase === 2 && <span className="hs-small arrive">Not sent. Read it, change it or send it yourself; ⌘Z takes it back.</span>}
+        </div>
+      </div>
+    </Window>
+  );
+}
+
+function Ask({ phase }) {
+  return (
+    <>
+      <Window title="Mail" className="hs-ctx hs-mail-win">
+        <div className="hs-mail">
+          <div className="hs-from"><Face letter="P" tint="peach" /><div><b>Priya Shah</b><span>To you, Tuesday at 9:40</span></div></div>
+          <b className="hs-subject">The Q3 deck</b>
+          <div className="hs-lines" aria-hidden="true">{[96, 88, 92, 70, 94, 84, 90, 52].map((w, i) => <i key={i} style={{ width: `${w}%` }} />)}</div>
+        </div>
+      </Window>
+      <Panel className="hs-answer" head={<Murmur>What she needs</Murmur>} foot="Read from the window in front of you">
+        {phase === 2 ? (
+          <ul className="hs-points arrive">
             <li>The Q3 deck, with the new pricing slide.</li>
             <li>By Friday at 5, before the board call.</li>
             <li>A yes or no on the launch date.</li>
           </ul>
-        </aside>
-      </div>
-    </div>
+        ) : <p className="hs-wait">{phase === 1 ? "Reading the email…" : "Listening"}</p>}
+      </Panel>
+    </>
   );
 }
 
 const jobSteps = ["Find your resume", "Open the chat with Arjun", "Attach Resume 2026.pdf", "Show you the message", "Send after your yes"];
 
-function DoSurface({ phase, still }) {
-  const [n, setN] = useState(jobSteps.length);
+function Do({ phase, still }) {
+  // The steps tick off one by one once it's working, and it stops at the message, waiting for your yes.
+  const [done, setDone] = useState(3);
   useEffect(() => {
-    if (still) { setN(jobSteps.length); return undefined; }
-    if (phase < 2) { setN(0); return undefined; }
-    const timer = setInterval(() => setN((v) => Math.min(jobSteps.length, v + 1)), 720);
+    if (still) { setDone(3); return undefined; }
+    if (phase < 2) { setDone(0); return undefined; }
+    const timer = setInterval(() => setDone((d) => Math.min(3, d + 1)), 650);
     return () => clearInterval(timer);
   }, [phase, still]);
   return (
-    <div className="task hd-task">
-      <ol className="task-list">
-        {jobSteps.map((text, i) => (
-          <li key={text} className={i < n ? "done" : i === n && phase === 2 ? "now" : ""}><span className="box" aria-hidden="true" />{text}</li>
-        ))}
-      </ol>
-      <p className="hd-esc"><kbd>esc</kbd> stops it at any step</p>
+    <>
+      <Window title="Arjun" className="hs-ctx hs-do-win">
+        <div className="hs-dm">
+          <div className="hs-dm-thread"><p className="hs-bubble">Can you send me your resume before Friday?</p></div>
+          {done >= 3 && (
+            <div className="hs-compose hs-attached arrive">
+              <span className="hs-file"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1h8l4 4v10H1z" /></svg>Resume 2026.pdf</span>
+              <span>Here’s my resume.</span>
+            </div>
+          )}
+        </div>
+      </Window>
+      <Panel className="hs-task" head={<Murmur>Send my resume to Arjun</Murmur>} foot={<><kbd>esc</kbd> stops it at any step</>}>
+        <ol className="hs-steps">
+          {jobSteps.map((step, i) => (
+            <li key={step} className={i < done ? "done" : i === done && phase === 2 ? "now" : ""}><span aria-hidden="true" />{step}</li>
+          ))}
+        </ol>
+        {done >= 3 && <div className="hs-ask arrive" aria-hidden="true"><span className="yes">Send</span><span>Not now</span></div>}
+      </Panel>
+    </>
+  );
+}
+
+const results = [
+  ["doc", "Lease 2025.pdf", "Documents, Home", <>Page 4: “<b>Pets</b> are allowed with the landlord’s written consent…”</>],
+  ["doc", "House rules.docx", "Documents, Home", <>“No <b>pets</b> in the shared garden after 10 pm.”</>],
+  ["photo", "IMG_2041.jpg", "Pictures", "A photo of the signed lease, page 4"],
+];
+
+function Find({ phase, said }) {
+  return (
+    <div className="hs-panel hs-search">
+      <div className="hs-query"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M16.5 16.5L21 21" /></svg><span>{said.replace(/\.$/, "").toLowerCase()}</span>{phase < 2 && <Caret />}</div>
+      {phase === 2 ? (
+        <ul className="hs-results arrive">
+          {results.map(([kind, name, where, text], i) => (
+            <li key={name} className={i === 0 ? "on" : ""}>
+              <span className={`hs-icon ${kind}`} aria-hidden="true" />
+              <div><p><b>{name}</b> <span>{where}</span></p><p>{text}</p></div>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="hs-wait">{phase === 1 ? "Searching inside your files…" : "Listening"}</p>}
+      <p className="hs-panel-foot">Searched only the folders you chose, on this computer</p>
     </div>
   );
 }
 
-function MeetSurface({ phase }) {
+function Meet({ phase }) {
   return (
-    <div className="hd-meet">
-      <div className="hd-call">
-        <div className="hd-tiles">
-          {people.slice(0, 2).map((person) => (
-            <div key={person.name} className={`hd-tile${person.name === "Priya" ? " speaking" : ""}`}>
-              <Face person={person} /><span className="hd-name">{person.name}</span>
-            </div>
-          ))}
+    <>
+      <Window title="Weekly API review" className="hs-ctx hs-call-win" dark>
+        <div className="hs-tiles" aria-hidden="true">
+          <div className="speaking"><Face letter="P" tint="peach" /><span>Priya</span></div>
+          <div><Face letter="A" tint="sage" /><span>Arjun</span></div>
         </div>
-        <p className="hd-caption"><b>Priya</b>How would you rate-limit the public API?</p>
-      </div>
-      <div className="hd-panel">
-        <p className="hd-panel-head"><span className="mm-dot" />Meeting notes</p>
-        {phase < 2 ? <p className="hd-wait">{phase === 1 ? "Drafting an answer…" : "Listening to the call"}</p> : (
-          <div className="hd-answer">
-            <p className="hd-panel-line">I’d use a token bucket per API key, kept in Redis.</p>
-            <ul>
-              <li>Each key refills at a fixed rate.</li>
-              <li>Out of tokens: 429, with Retry-After.</li>
-            </ul>
+        <p className="hs-caption"><b>Priya</b> How would you rate-limit the public API?</p>
+      </Window>
+      <Panel className="hs-notes" head={<><span className="hs-rec" aria-hidden="true" />Meeting notes<em>Your answer</em></>}
+        foot={<><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /><path d="M4 20L20 4" /></svg>Hidden from the screen share</>}>
+        {phase === 2 ? (
+          <div className="hs-said arrive">
+            <p className="hs-lead">I’d use a token bucket per API key, kept in Redis.</p>
+            <ul><li>Each key refills at a fixed rate.</li><li>Out of tokens: 429, with Retry-After.</li></ul>
+            <p className="hs-decided"><b>Decided</b> Limits per plan, launch Friday</p>
           </div>
-        )}
-        <p className="hd-hidden">Hidden from the screen share</p>
-      </div>
-    </div>
+        ) : <p className="hs-wait">{phase === 1 ? "Drafting an answer…" : "Listening to the call"}</p>}
+      </Panel>
+    </>
   );
 }
 
 const cards = [["Priya Shah", "Your manager. On Slack."], ["Asked of you", "The Q3 deck, by Friday."], ["Coming up", "Flight to Raipur, Sun 10:15."]];
 
-function RecallSurface({ phase }) {
+function Remember({ phase }) {
   return (
-    <div className="hd-recall">
-      <ul className={`hd-cards${phase >= 1 ? " picked" : ""}`}>
-        {cards.map(([title, text]) => <li key={title} className="hd-card"><b>{title}</b><span>{text}</span></li>)}
-      </ul>
-      <p className={`hd-reply${phase === 2 ? " shown" : ""}`}><Bird />Sunday at 10:15, from Bengaluru, Terminal 1. Check-in closes at 09:15.</p>
-    </div>
+    <Panel className="hs-recall" head={<Murmur>Murmur</Murmur>}>
+      <div className="hs-recall-body">
+        <p className="hs-asked">When’s my flight?</p>
+        {phase === 2 ? (
+          <div className="hs-told arrive">
+            <Bird />
+            <div><p>Sunday at 10:15, from Bengaluru, Terminal 1. Check-in closes at 09:15.</p><span>From your booking email. Murmur reminds you the evening before.</span></div>
+          </div>
+        ) : <p className="hs-wait">{phase === 1 ? "Looking in your memory…" : "Listening"}</p>}
+        <ul className={`hs-cards${phase >= 1 ? " picked" : ""}`}>{cards.map(([title, text]) => <li key={title}><b>{title}</b><span>{text}</span></li>)}</ul>
+      </div>
+    </Panel>
   );
 }
 
-export default function Hero({ stamp, actions, meta }) {
+const apps = { type: "Chat", reply: "Chat", ask: "Mail", do: "Chat", find: "Murmur", meet: "Call", recall: "Murmur" };
+
+export default function Hero({ stamp, actions, install, meta }) {
   const stage = useRef(null);
   const seen = useOnScreen(stage);
   const [mode, setMode] = useState(0);
@@ -191,62 +259,69 @@ export default function Hero({ stamp, actions, meta }) {
     document.getElementById(`hero-tab-${heroModes[next].id}`)?.focus();
   };
   const said = useTyped(current.said, mode, phase === 0 && !still);
-  const pill = phase === 0 ? ["listening", "Listening"] : phase === 1 ? ["working", "Working"] : ["done", current.pill];
+  const meeting = current.id === "meet";
+  // The key is held while you talk; for a reply it's tapped once, as Murmur starts writing.
+  const down = (phase === 0 && !meeting && current.id !== "reply") || (phase === 1 && current.id === "reply");
+  const pill = phase === 0 ? "listening" : phase === 1 ? "working" : "done";
+  const scene = { type: <Write phase={phase} />, reply: <Reply phase={phase} />, ask: <Ask phase={phase} />, do: <Do phase={phase} still={still} />,
+    find: <Find phase={phase} said={current.said} />, meet: <Meet phase={phase} />, recall: <Remember phase={phase} /> }[current.id];
 
   return (
-    <section className="hero2" id="top">
-      <div className="hero2-grid">
-        <div className="hero2-copy">
-          {stamp}
-          <h1>
-            <span className="sr-only">Say it, and it’s typed, written, answered, done, noted or remembered. </span>
-            <span aria-hidden="true">Say it,<br />and it’s<br /><span className="h1-word" key={current.word}><Hi>{current.word}</Hi></span></span>
-            <span className="h1-sub">Free voice typing, an AI assistant and meeting notes for Mac and Windows</span>
-          </h1>
-          <p className="hero-lede">Hold a key and talk. Murmur types what you say in any app, answers questions about what’s on your screen, carries out jobs across your apps and takes notes in your meetings. It’s free, and it runs on your own computer.</p>
-          <div className="hero-actions">{actions}</div>
-          <p className="hero-meta">{meta}</p>
-        </div>
+    <section className="ha" id="top" aria-labelledby="ha-title">
+      <div className="ha-copy">
+        {stamp}
+        <h1 id="ha-title">
+          <span className="sr-only">Say it, and it’s typed, written, answered, done, found, noted or remembered.</span>
+          <span aria-hidden="true">Say it, and it’s <span className="ha-word" key={current.word}>{current.word}</span></span>
+        </h1>
+        <p className="ha-lede">Free voice typing, an AI assistant and meeting notes for Mac and Windows. Hold a key and talk: Murmur types in any app, answers about your screen, does jobs across your apps, finds your files, takes notes in your calls and remembers your work, on your own computer.</p>
+        <div className="ha-actions">{actions}</div>
+        {install}
+        <p className="ha-meta">{meta}</p>
+      </div>
 
-        <div className="demo-wrap" ref={stage}>
-          <div className={`demo phase-${phase}`}>
-            <div className="demo-say">
-              <span className={`demo-key${(phase === 0 && current.id !== "meet" && current.id !== "reply") || (phase === 1 && current.id === "reply") ? " down" : ""}`} aria-hidden="true">{current.id === "meet" ? <span className="mm-dot" /> : "fn"}</span>
-              <p><span className="demo-label">{current.label}</span><q className="voice">{said}</q>{phase === 0 && !still && <span className="caret" aria-hidden="true" />}</p>
-            </div>
-            <div className="demo-screen" role="tabpanel" id="hero-panel" aria-labelledby={`hero-tab-${current.id}`} key={current.id}>
-              {current.id === "type" && <TypeSurface done={phase === 2} />}
-              {current.id === "reply" && <ReplySurface phase={phase} />}
-              {current.id === "ask" && <AskSurface phase={phase} />}
-              {current.id === "do" && <DoSurface phase={phase} still={still} />}
-              {current.id === "meet" && <MeetSurface phase={phase} />}
-              {current.id === "recall" && <RecallSurface phase={phase} />}
-            </div>
-            <div className="demo-foot"><Pill state={pill[0]}>{pill[1]}</Pill></div>
-            <Cut name="hand" className="demo-hand" />
-            <Note className="demo-note">{current.id === "reply" ? "jot it, tap, read it" : "hold it, talk, let go"}</Note>
-          </div>
-
-          <div className="demo-tabs">
-            <div role="tablist" aria-label="What Murmur does" onKeyDown={keys}>
-              {heroModes.map((m, i) => (
-                <button key={m.id} type="button" role="tab" id={`hero-tab-${m.id}`} aria-controls="hero-panel" aria-selected={i === mode}
-                  tabIndex={i === mode ? 0 : -1} onClick={() => pick(i)}>
-                  {m.tab}
-                  <span className="demo-fill" aria-hidden="true">
-                    {i === mode && auto && !still && <i key={`${mode}-${seen}`} style={{ animationDuration: `${total}ms`, animationPlayState: seen ? "running" : "paused" }} />}
-                  </span>
-                </button>
-              ))}
-            </div>
-            {!still && (
-              <button type="button" className="demo-play" onClick={() => { setAuto((a) => !a); if (!auto && phase === 2) { setMode((mode + 1) % heroModes.length); setPhase(0); } }}
-                aria-label={auto ? "Pause the tour" : "Play the tour"}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">{auto ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}</svg>
+      <div className="ha-show">
+        <div className="ha-tabs">
+          <div role="tablist" aria-label="What Murmur does" onKeyDown={keys}>
+            {heroModes.map((m, i) => (
+              <button key={m.id} type="button" role="tab" id={`hero-tab-${m.id}`} aria-controls="hero-panel" aria-selected={i === mode}
+                tabIndex={i === mode ? 0 : -1} onClick={() => pick(i)}>
+                {m.tab}
+                <span className="ha-fill" aria-hidden="true">
+                  {i === mode && auto && !still && <i key={`${mode}-${seen}`} style={{ animationDuration: `${total}ms`, animationPlayState: seen ? "running" : "paused" }} />}
+                </span>
               </button>
-            )}
+            ))}
+          </div>
+          {!still && (
+            <button type="button" className="ha-play" onClick={() => { setAuto((a) => !a); if (!auto && phase === 2) { setMode((mode + 1) % heroModes.length); setPhase(0); } }}
+              aria-label={auto ? "Pause the tour" : "Play the tour"}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">{auto ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}</svg>
+            </button>
+          )}
+        </div>
+
+        <div className="ha-desk" role="tabpanel" id="hero-panel" aria-labelledby={`hero-tab-${current.id}`} ref={stage}>
+          <div className="ha-menubar" aria-hidden="true">
+            <span className="ha-menus"><b>{apps[current.id]}</b><span>File</span><span>Edit</span><span>View</span><span>Window</span></span>
+            <span className="ha-clock"><span className="ha-menubird"><Bird /></span><span>Wed 16 Dec</span><span>9:41</span></span>
+          </div>
+          <div className="ha-stage">
+            <div className="ha-scene" key={current.id}>{scene}</div>
+            <p className="ha-say">
+              {meeting ? <span className="ha-dot" aria-hidden="true"><i /></span> : <span className={`ha-key${down ? " down" : ""}`} aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg>fn</span>}
+              <span className="ha-said"><span className="ha-said-label">{current.label}</span><q>{said}{phase === 0 && !still && <Caret />}</q></span>
+            </p>
+            <div className={`ha-status ${pill}`} aria-hidden="true">
+              <span className="ha-status-bird"><Bird tone="dark" /></span>
+              {pill === "listening" && <span className="bars"><i /><i /><i /><i /><i /></span>}
+              {pill === "working" && <span className="spinner" />}
+              {pill === "done" && <span className="tick">✓</span>}
+              <span>{pill === "listening" ? (meeting ? "Listening to the call" : "Listening") : pill === "working" ? "Working" : current.pill}</span>
+            </div>
           </div>
         </div>
+        <p className="ha-caption">{current.caption} Made-up names.</p>
       </div>
     </section>
   );

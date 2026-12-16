@@ -60,6 +60,8 @@ jobs:
           # The site lives at https://<owner>.github.io/<repo>/, or at a custom domain if one is set.
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
           VITE_SITE_URL: ${{ steps.pages.outputs.base_url }}
+          # Read-only here: for GitHub's API, which the build asks for the release and the open-source numbers.
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

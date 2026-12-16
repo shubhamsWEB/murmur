@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Bird } from "./Bird";
-import { Cut, Hi, Note } from "./Collage";
+import { Hi, Note } from "./Collage";
 import { onWindows } from "./release";
+import { count, useStars } from "./repo";
 import { links } from "./content";
 import { guides } from "./guides";
 
 // The pieces every page shares: the bar at the top, the footer, the download buttons and the section headings.
 
 export const github = "https://github.com/shubhamsWEB/murmur-app";
+// The startup programme Murmur was accepted into (December 2026), named under the hero and in the footer.
+export const sarvamProgram = "https://www.sarvam.ai/startup-program";
 const base = import.meta.env.BASE_URL;
 // An address on this site, from a path like "/voice-typing-mac/".
 export const sitePath = (path) => `${base}${path.replace(/^\//, "")}`;
@@ -81,6 +84,34 @@ function MobileMenu({ items }) {
   );
 }
 
+// "Star on GitHub" with the live star count beside it, as GitHub's own button has it.
+export function StarButton({ label = "Star", className = "" }) {
+  const stars = useStars();
+  return (
+    <a className={`star-button ${className}`} href={github} aria-label={`Star Murmur on GitHub${stars ? `, ${stars} ${stars === 1 ? "star" : "stars"}` : ""}`}>
+      <span className="star-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></svg>{label}</span>
+      {stars != null && <span className="star-count">{count(stars)}</span>}
+    </a>
+  );
+}
+
+/** A one-line install command: selectable, with a button that copies it. */
+export function TerminalLine({ label, command, prompt = false, className = "" }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard?.writeText(command).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {});
+  };
+  return (
+    <div className={`terminal-line ${className}`}>
+      {label && <span className="terminal-label">{label}</span>}
+      <div className="terminal-row">
+        <code>{prompt && <span className="terminal-prompt" aria-hidden="true">$ </span>}{command}</code>
+        <button type="button" onClick={copy} aria-label={`Copy: ${command}`}>{copied ? "Copied" : "Copy"}</button>
+      </div>
+    </div>
+  );
+}
+
 // The bar at the top. On the home page its links go to the sections; elsewhere, to those sections on the home page.
 export function SiteHeader({ home = false }) {
   const current = useActiveSection(home);
@@ -88,40 +119,63 @@ export function SiteHeader({ home = false }) {
   const items = links.map(([href, label]) => [`${prefix}${href}`, label, href.slice(1)]);
   return (
     <header className="nav">
-      <a className="brand" href={home ? "#top" : base} aria-label="Murmur, home"><Bird /><span>Murmur</span></a>
-      <nav aria-label="Primary">{items.map(([href, label, id]) => <a key={href} href={href} aria-current={current === id ? "true" : undefined}>{label}</a>)}</nav>
-      <MobileMenu items={items} />
-      <a className="nav-get" href={`${prefix}#install`}>Get Murmur</a>
+      <div className="nav-in">
+        <a className="brand" href={home ? "#top" : base} aria-label="Murmur, home"><Bird /><span>Murmur</span></a>
+        <nav aria-label="Primary">{items.map(([href, label, id]) => <a key={href} href={href} aria-current={current === id ? "true" : undefined}>{label}</a>)}</nav>
+        <div className="nav-end">
+          <StarButton />
+          <a className="nav-get" href={`${prefix}#install`}>Download</a>
+          <MobileMenu items={items} />
+        </div>
+      </div>
     </header>
   );
 }
 
-// The footer: the sign-off, the download buttons, and links to the guides, so every page reaches every other.
-export function SiteFooter({ actions, current, sky = null }) {
+// The footer: the sign-off, the downloads and the star, then every part of the site, so every page reaches every
+// other.
+export function SiteFooter({ actions, current }) {
+  const home = current === "/";
+  const prefix = home ? "" : base;
+  const app = [["#write", "Voice typing"], ["#reply", "Tap to write"], ["#ask", "Ask and do"], ["#meetings", "Meeting notes"], ["#memory", "Memory"], ["#privacy", "Privacy"], ["#questions", "Questions"]];
+  const project = [[github, "GitHub"], [`${github}/releases`, "Releases"], [`${github}/blob/main/CONTRIBUTING.md`, "Contributing"], [`${github}/blob/main/GOVERNANCE.md`, "Governance"], [`${github}/issues`, "Issues"]];
   return (
-    <footer className={`footer${sky ? " has-sky" : ""}`}>
-      {sky && <div className="footer-sky">{sky}</div>}
-      <div className="mascot" aria-hidden="true">
-        <span className="mascot-say">Bye for now! Hold fn when you need me.</span>
-        <Cut name="mascot" className="mascot-bird" />
-      </div>
-      <div className="footer-say" data-reveal>
-        <p>Hold a key and <Hi>say it.</Hi></p>
-        <div className="footer-actions">{actions}</div>
-      </div>
-      <nav className="footer-guides" aria-labelledby="footer-guides-title">
-        <h2 id="footer-guides-title">More about Murmur</h2>
-        <ul>
-          {current !== "/" && <li><a href={base}>Murmur, the voice assistant</a></li>}
-          <li><a href={sitePath("/film/")} aria-current={current === "/film/" ? "page" : undefined}>The film</a></li>
-          {guides.map((g) => (
-            <li key={g.path}><a href={sitePath(g.path)} aria-current={current === g.path ? "page" : undefined}>{g.nav}</a></li>
-          ))}
-        </ul>
-      </nav>
-      <div className="footer-meta">
-        <p>Murmur is free and open source under the MIT licence. Made by <a href="https://shubhamsweb.netlify.app/">Shubham Agrawal</a>.</p>
-        <a href={github}>Source code on GitHub</a>
+    <footer className="footer">
+      <div className="footer-card">
+        <div className="footer-top">
+          <div className="footer-say">
+            <p>Say it, and it’s typed. <span>Free and open source.</span></p>
+            <div className="footer-actions">{actions}<StarButton /></div>
+          </div>
+          <div className="footer-cols">
+            <nav aria-labelledby="footer-app">
+              <h2 id="footer-app">Murmur</h2>
+              <ul>{app.map(([href, label]) => <li key={href}><a href={`${prefix}${href}`}>{label}</a></li>)}</ul>
+            </nav>
+            <nav aria-labelledby="footer-project">
+              <h2 id="footer-project">Project</h2>
+              <ul>{project.map(([href, label]) => <li key={href}><a href={href}>{label}</a></li>)}</ul>
+            </nav>
+            <nav aria-labelledby="footer-guides">
+              <h2 id="footer-guides">Guides</h2>
+              <ul>
+                {!home && <li><a href={base}>Murmur, the voice assistant</a></li>}
+                <li><a href={sitePath("/film/")} aria-current={current === "/film/" ? "page" : undefined}>The film</a></li>
+                {guides.map((g) => (
+                  <li key={g.path}><a href={sitePath(g.path)} aria-current={current === g.path ? "page" : undefined}>{g.nav}</a></li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+        </div>
+        <div className="footer-by">
+          <a className="backed-pill" href={sarvamProgram}><span aria-hidden="true" />Part of the Sarvam Startup Program</a>
+          <p>Made in Bangalore by <a href="https://shubhamsweb.netlify.app/">Shubham Agrawal</a></p>
+        </div>
+        <div className="footer-meta">
+          <span className="footer-mark"><Bird tone="dark" />Murmur</span>
+          <p>MIT licence for the code. Parakeet is NVIDIA’s, EmbeddingGemma is Google DeepMind’s and Saaras is Sarvam’s, each under its own licence.</p>
+        </div>
       </div>
     </footer>
   );
