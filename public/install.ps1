@@ -1,85 +1,93 @@
-# Install Murmur on Windows in one line (PowerShell):
+# Murmur for Windows, installed with one line in PowerShell:
 #
 #   irm https://usemurmur.live/install.ps1 | iex
 #
-# Downloads Murmur-Windows-Setup.exe from the latest release of https://github.com/shubhamsWEB/murmur-app, checks it
-# against SHA256SUMS.txt from the same release, and runs it quietly. It installs for this account only, so it needs no
-# admin rights. A checksum that is missing or doesn't match stops it before anything runs.
+# It downloads Murmur-Windows-Setup.exe and SHA256SUMS.txt from the newest release of github.com/shubhamsWEB/murmur-app,
+# stops unless the installer's SHA-256 is the one listed for it, then runs the installer silently. Murmur installs for
+# this account only, so no admin rights are needed, and a download made by PowerShell skips the SmartScreen prompt a
+# browser download gets. Nothing runs when the check fails.
 #
-# Optional settings (environment):
-#   MURMUR_RELEASE_URL   fetch the release files from here instead (mirrors, tests)
-#   MURMUR_NO_OPEN=1     don't open Murmur when done
-#
-# Adapted from Freefall's installer (docs/install.sh, MIT, Copyright (c) 2026 Freefall contributors;
-# scripts/licenses/freefall-LICENSE.txt).
+# Settings, from the environment:
+#   MURMUR_RELEASE_URL   where the release files are (a mirror, or file:// in scripts/test-install.sh)
+#   MURMUR_NO_OPEN=1     leave Murmur closed afterwards
 
 & {
     $ErrorActionPreference = 'Stop'
-    $ProgressPreference = 'SilentlyContinue'   # Invoke-WebRequest's progress bar makes big downloads crawl
-    $setupName = 'Murmur-Windows-Setup.exe'
-    $sumsName = 'SHA256SUMS.txt'
-    $base = if ($env:MURMUR_RELEASE_URL) { $env:MURMUR_RELEASE_URL.TrimEnd('/') }
-            else { 'https://github.com/shubhamsWEB/murmur-app/releases/latest/download' }
+    $ProgressPreference = 'SilentlyContinue'   # the progress bar slows big downloads to a crawl
+    $installerName = 'Murmur-Windows-Setup.exe'
+    $listName = 'SHA256SUMS.txt'
+    $release = 'https://github.com/shubhamsWEB/murmur-app/releases/latest/download'
+    if ($env:MURMUR_RELEASE_URL) { $release = $env:MURMUR_RELEASE_URL.TrimEnd('/') }
 
-    function Fail($message) {
-        Write-Host "error: $message" -ForegroundColor Red
-        throw $message
+    function Stop-Install([string] $why) {
+        Write-Host "error: $why" -ForegroundColor Red
+        throw $why
     }
 
-    if ($env:MURMUR_TEST -ne '1') {   # scripts/test-install.sh runs this on any OS, with a stand-in installer
-        if ($PSVersionTable.PSEdition -eq 'Core' -and -not $IsWindows) { Fail 'This installer is for Windows. On a Mac: curl -fsSL https://usemurmur.live/install.sh | sh' }
-        if (-not [Environment]::Is64BitOperatingSystem) { Fail 'Murmur needs 64-bit Windows.' }
-        if ([Environment]::OSVersion.Version.Major -lt 10) { Fail 'Murmur needs Windows 10 or 11.' }
+    # scripts/test-install.sh runs this on any computer, with a stand-in installer, and sets MURMUR_TEST.
+    if ($env:MURMUR_TEST -ne '1') {
+        if ($PSVersionTable.PSEdition -eq 'Core' -and -not $IsWindows) {
+            Stop-Install 'This is the Windows installer. On a Mac, run: curl -fsSL https://usemurmur.live/install.sh | sh'
+        }
+        if (-not [Environment]::Is64BitOperatingSystem) { Stop-Install 'Murmur needs 64-bit Windows.' }
+        if ([Environment]::OSVersion.Version.Major -lt 10) { Stop-Install 'Murmur needs Windows 10 or 11.' }
     }
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-    $tmp = Join-Path ([IO.Path]::GetTempPath()) ("murmur-install-" + [Guid]::NewGuid().ToString('N'))
-    New-Item -ItemType Directory -Path $tmp | Out-Null
+    # Only https, or file:// for a mirror on disk.
+    function Save-ReleaseFile([string] $name, [string] $folder) {
+        $from = "$release/$name"
+        $to = Join-Path $folder $name
+        if ($from.StartsWith('file://')) { Copy-Item -LiteralPath ([Uri] $from).LocalPath -Destination $to }
+        elseif ($from.StartsWith('https://')) { Invoke-WebRequest -UseBasicParsing -Uri $from -OutFile $to }
+        else { throw "only https downloads are allowed: $from" }
+        return $to
+    }
+
+    # The hash SHA256SUMS.txt gives for a file name, in lower case; $null when the file isn't listed.
+    function Get-ListedHash([string] $list, [string] $name) {
+        foreach ($entry in [IO.File]::ReadAllLines($list)) {
+            $fields = $entry.Trim() -split '\s+', 2
+            if ($fields.Count -eq 2 -and $fields[1].TrimStart('*') -eq $name) { return $fields[0].ToLowerInvariant() }
+        }
+        return $null
+    }
+
+    $folder = Join-Path ([IO.Path]::GetTempPath()) ('murmur-install-' + [Guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $folder | Out-Null
     try {
-        Write-Host "Downloading $setupName"
-        # HTTPS, or file:// for a local mirror (tests).
-        function Fetch($name) {
-            $url = "$base/$name"; $out = Join-Path $tmp $name
-            if ($url -like 'file://*') { Copy-Item -LiteralPath ([Uri]$url).LocalPath -Destination $out }
-            elseif ($url -like 'https://*') { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $out }
-            else { throw "not https: $url" }
-        }
+        Write-Host "Downloading $installerName"
         try {
-            Fetch $sumsName
-            Fetch $setupName
+            $list = Save-ReleaseFile $listName $folder
+            $installer = Save-ReleaseFile $installerName $folder
         } catch {
-            Fail "couldn't download from $base. Check your internet connection and try again."
+            Stop-Install "couldn't download from $release. Check your internet connection and try again."
         }
 
-        # The installer's SHA-256 must equal its line in SHA256SUMS.txt.
-        $expected = $null
-        foreach ($line in Get-Content (Join-Path $tmp $sumsName)) {
-            $parts = $line.Trim() -split '\s+', 2
-            if ($parts.Count -eq 2 -and $parts[1].TrimStart('*') -eq $setupName) { $expected = $parts[0].ToLower(); break }
-        }
-        if (-not $expected) { Fail "$setupName isn't listed in $sumsName; nothing was installed" }
-        if ($expected -notmatch '^[0-9a-f]{64}$') { Fail "$sumsName has a malformed line for $setupName; nothing was installed" }
-        $actual = (Get-FileHash -Algorithm SHA256 (Join-Path $tmp $setupName)).Hash.ToLower()
-        if ($actual -ne $expected) { Fail "checksum mismatch for $setupName (expected $expected, got $actual); nothing was installed" }
-        Write-Host "Checksum OK ($setupName)"
+        $want = Get-ListedHash $list $installerName
+        if (-not $want) { Stop-Install "$installerName isn't listed in $listName; nothing was installed" }
+        if ($want -notmatch '^[0-9a-f]{64}$') { Stop-Install "$listName has a malformed line for $installerName; nothing was installed" }
+        $got = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($got -ne $want) { Stop-Install "checksum mismatch for $installerName (expected $want, got $got); nothing was installed" }
+        Write-Host "Checksum OK ($installerName)"
 
-        # A Murmur that's running is closed first, so the new one replaces it cleanly.
-        $running = Get-Process -Name 'Murmur' -ErrorAction SilentlyContinue
-        if ($running) {
-            $running | ForEach-Object { $_.CloseMainWindow() | Out-Null }
+        # Close a running Murmur so the new one replaces it cleanly, and open Murmur again afterwards.
+        $wasRunning = @(Get-Process -Name 'Murmur' -ErrorAction SilentlyContinue)
+        if ($wasRunning.Count -gt 0) {
+            foreach ($p in $wasRunning) { [void] $p.CloseMainWindow() }
             Start-Sleep -Seconds 2
             Get-Process -Name 'Murmur' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
         }
 
-        Write-Host 'Installing Murmur (for this account)'
-        $installer = Start-Process -FilePath (Join-Path $tmp $setupName) -ArgumentList '/S' -Wait -PassThru
-        if ($installer.ExitCode -ne 0) { Fail "the installer stopped with code $($installer.ExitCode)" }
+        Write-Host 'Installing Murmur for this account'
+        $run = Start-Process -FilePath $installer -ArgumentList '/S' -Wait -PassThru
+        if ($run.ExitCode -ne 0) { Stop-Install "the installer stopped with code $($run.ExitCode)" }
 
-        $exe = Join-Path $env:LOCALAPPDATA 'Murmur\Murmur.exe'
-        if (-not (Test-Path $exe)) { Fail "the installer finished but $exe isn't there" }
-        Write-Host "Installed $exe"
-        if ($env:MURMUR_NO_OPEN -ne '1' -or $running) { Start-Process -FilePath $exe }
+        $murmur = Join-Path $env:LOCALAPPDATA 'Murmur\Murmur.exe'
+        if (-not (Test-Path -LiteralPath $murmur)) { Stop-Install "the installer finished, but $murmur isn't there" }
+        Write-Host "Installed $murmur"
+        if ($env:MURMUR_NO_OPEN -ne '1' -or $wasRunning.Count -gt 0) { Start-Process -FilePath $murmur }
     } finally {
-        Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $folder -Recurse -Force -ErrorAction SilentlyContinue
     }
 }

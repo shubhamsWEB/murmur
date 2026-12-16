@@ -1,186 +1,189 @@
 #!/bin/sh
-# Install Murmur in one line:
+# Murmur, installed with one line in Terminal:
 #
 #   curl -fsSL https://usemurmur.live/install.sh | sh
 #
-# Mac (macOS 14+, Apple silicon): downloads Murmur.dmg from the latest release of
-# https://github.com/shubhamsWEB/murmur-app, checks it against SHA256SUMS.txt from the same release, checks that the app
-# in it is signed with Murmur's Developer ID and notarized by Apple, copies Murmur.app to /Applications (or
-# ~/Applications when /Applications isn't writable) and opens it. A Murmur that is running is quit first and opened again
-# after.
-# Windows: prints the PowerShell one-liner (install.ps1 does the same checks there).
+# On a Mac with Apple silicon and macOS 14 or later, it:
+#   1. downloads Murmur.dmg and SHA256SUMS.txt from the newest release of github.com/shubhamsWEB/murmur-app,
+#   2. stops unless the disk image's SHA-256 is the one listed for it,
+#   3. stops unless the Murmur.app inside is Murmur (com.copico.Murmur), validly signed, and accepted by Gatekeeper
+#      (notarized by Apple),
+#   4. puts it in /Applications (or ~/Applications when /Applications isn't yours to write), quitting a running Murmur
+#      first, and opens it.
+# Nothing is installed when a check fails. It never asks for your password or uses sudo.
+# On Windows it prints the PowerShell line instead; there's no Linux app.
 #
-# A checksum that is missing or doesn't match, or an app that isn't signed and notarized, stops the script before
-# anything is installed. It never uses sudo, and it changes nothing outside the app it installs.
-#
-# Optional settings (environment):
-#   MURMUR_INSTALL_DIR   where Murmur.app goes
-#   MURMUR_NO_OPEN=1     don't open Murmur when done
-#   MURMUR_RELEASE_URL   fetch the release files from here instead (mirrors, tests)
-#   MURMUR_OS, MURMUR_ARCH   override uname (tests)
-#
-# Adapted from Freefall's installer (docs/install.sh, MIT, Copyright (c) 2026 Freefall contributors;
-# scripts/licenses/freefall-LICENSE.txt).
+# Settings, from the environment:
+#   MURMUR_INSTALL_DIR    the folder Murmur.app goes in
+#   MURMUR_NO_OPEN=1      leave Murmur closed afterwards
+#   MURMUR_RELEASE_URL    where the release files are (a mirror, or file:// in scripts/test-install.sh)
+#   MURMUR_OS, MURMUR_ARCH    what the script takes this computer to be (tests)
 set -eu
 
-REPO='shubhamsWEB/murmur-app'
-BUNDLE_ID='com.copico.Murmur'
-DMG_NAME=Murmur.dmg
-SUMS_NAME=SHA256SUMS.txt
-PS1_URL='https://usemurmur.live/install.ps1'
+app_id='com.copico.Murmur'
+dmg='Murmur.dmg'
+sums='SHA256SUMS.txt'
+windows_line='irm https://usemurmur.live/install.ps1 | iex'
 
-TMP=""
-MNT=""
-STAGE=""
+workdir=''
+mountpoint=''
+incoming=''
 
-say() { printf '%s\n' "$*"; }
-fail() {
-  printf 'error: %s\n' "$*" >&2
+stop() {
+  echo "error: $*" >&2
   exit 1
 }
 
-cleanup() {
-  if [ -n "$MNT" ]; then
-    hdiutil detach -quiet "$MNT" >/dev/null 2>&1 || hdiutil detach -force -quiet "$MNT" >/dev/null 2>&1 || true
+# Whatever happens, leave no disk image attached and no half-copied app or download behind.
+tidy_up() {
+  if [ -n "$mountpoint" ]; then
+    hdiutil detach -quiet "$mountpoint" >/dev/null 2>&1 || hdiutil detach -force -quiet "$mountpoint" >/dev/null 2>&1 || true
   fi
-  if [ -n "$STAGE" ]; then rm -rf "$STAGE"; fi
-  if [ -n "$TMP" ]; then rm -rf "$TMP"; fi
+  [ -z "$incoming" ] || rm -rf "$incoming"
+  [ -z "$workdir" ] || rm -rf "$workdir"
 }
 
-release_base() {
-  if [ -n "${MURMUR_RELEASE_URL:-}" ]; then
-    BASE=${MURMUR_RELEASE_URL%/}
-    return
-  fi
-  BASE="https://github.com/$REPO/releases/latest/download"
+murmur_is_running() {
+  pgrep -x Murmur >/dev/null 2>&1 || pgrep -x MurmurApp >/dev/null 2>&1
 }
 
-# fetch <url> <file>: HTTPS only (file:// for a local mirror), redirects HTTPS only.
-fetch() {
-  curl -fsSL --proto '=https,file' --proto-redir '=https' --retry 2 -o "$2" "$1" \
-    || fail "couldn't download $1. Check your internet connection and try again."
+# Only https (and file:// for a mirror on disk); a redirect may only go to https.
+download() {
+  url="$release/$1"
+  curl --fail --silent --show-error --location --retry 2 --proto '=https,file' --proto-redir '=https' \
+    --output "$workdir/$1" "$url" || stop "couldn't download $url. Check your internet connection and try again."
 }
 
-sha256_of() {
+sha256() {
   if command -v shasum >/dev/null 2>&1; then
-    shasum -a 256 "$1" | awk '{print $1}'
+    shasum -a 256 "$1" | cut -d ' ' -f 1
   elif command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$1" | awk '{print $1}'
+    sha256sum "$1" | cut -d ' ' -f 1
   else
-    echo "none"
+    stop "this Mac has neither shasum nor sha256sum to check the download; nothing was installed"
   fi
 }
 
-# verify <file> <name>: the file's SHA-256 must equal the line for <name> in SHA256SUMS.txt.
-verify() {
-  expected=$(awk -v n="$2" '{ f = $2; sub(/^\*/, "", f); if (f == n) { print tolower($1); exit } }' "$TMP/$SUMS_NAME")
-  [ -n "$expected" ] || fail "$2 isn't listed in $SUMS_NAME; nothing was installed"
-  case "$expected" in
-    *[!0-9a-f]*) fail "$SUMS_NAME has a malformed line for $2; nothing was installed" ;;
-  esac
-  [ "${#expected}" -eq 64 ] || fail "$SUMS_NAME has a malformed line for $2; nothing was installed"
-  actual=$(sha256_of "$1")
-  [ "$actual" != "none" ] || fail "need shasum or sha256sum to check the download; nothing was installed"
-  [ "$actual" = "$expected" ] || fail "checksum mismatch for $2 (expected $expected, got $actual); nothing was installed"
-  say "Checksum OK ($2)"
+# The hash SHA256SUMS.txt gives for a file name, in lower case; nothing when the file isn't listed.
+listed_hash() {
+  while read -r hash name rest; do
+    name=${name#\*}
+    if [ "$name" = "$1" ]; then
+      printf '%s\n' "$hash" | tr 'A-F' 'a-f'
+      return 0
+    fi
+  done < "$workdir/$sums"
 }
 
-download_checked() {
-  TMP=$(mktemp -d "${TMPDIR:-/tmp}/murmur-install.XXXXXX")
-  say "Downloading $1"
-  fetch "$BASE/$SUMS_NAME" "$TMP/$SUMS_NAME"
-  fetch "$BASE/$1" "$TMP/$1"
-  verify "$TMP/$1" "$1"
-}
-
-# The app must be signed (Murmur's Developer ID, hardened runtime) and accepted by Gatekeeper (notarized).
-check_signature() {
-  codesign --verify --deep --strict "$1" >/dev/null 2>&1 || fail "Murmur.app in $DMG_NAME isn't validly signed; nothing was installed"
-  id=$(defaults read "$1/Contents/Info" CFBundleIdentifier 2>/dev/null || echo "")
-  [ "$id" = "$BUNDLE_ID" ] || fail "the app in $DMG_NAME isn't Murmur ($id); nothing was installed"
-  spctl --assess --type execute "$1" >/dev/null 2>&1 || fail "macOS doesn't accept Murmur.app (not notarized); nothing was installed"
-  say "Signature OK (Developer ID, notarized)"
-}
-
-install_macos() {
-  ver=$(sw_vers -productVersion 2>/dev/null || echo 0)
-  major=${ver%%.*}
-  [ "$major" -ge 14 ] 2>/dev/null || fail "Murmur needs macOS 14 or newer (this Mac has $ver)."
-  # Apple silicon even from a Terminal running under Rosetta (where uname says x86_64).
-  arch=${MURMUR_ARCH:-}
-  if [ -z "$arch" ]; then
-    if [ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = 1 ]; then arch=arm64; else arch=$(uname -m); fi
+check_download() {
+  want=$(listed_hash "$1" || true)
+  [ -n "$want" ] || stop "$1 isn't listed in $sums; nothing was installed"
+  if [ "${#want}" -ne 64 ] || printf '%s' "$want" | grep -q '[^0-9a-f]'; then
+    stop "$sums has a malformed line for $1; nothing was installed"
   fi
-  [ "$arch" = arm64 ] || fail "Murmur needs a Mac with Apple silicon (this Mac is $arch)."
-  command -v hdiutil >/dev/null 2>&1 || fail "hdiutil not found"
+  got=$(sha256 "$workdir/$1")
+  [ "$got" = "$want" ] || stop "checksum mismatch for $1 (expected $want, got $got); nothing was installed"
+  echo "Checksum OK ($1)"
+}
 
-  if [ -n "${MURMUR_INSTALL_DIR:-}" ]; then
-    DEST=$MURMUR_INSTALL_DIR
-  elif [ -w /Applications ]; then
-    DEST=/Applications
-  else
-    DEST="$HOME/Applications"
-    say "/Applications isn't writable for this user, installing to $DEST"
+check_app() {
+  codesign --verify --deep --strict "$1" >/dev/null 2>&1 \
+    || stop "Murmur.app in $dmg isn't validly signed; nothing was installed"
+  found_id=$(defaults read "$1/Contents/Info" CFBundleIdentifier 2>/dev/null || true)
+  [ "$found_id" = "$app_id" ] || stop "the app in $dmg isn't Murmur ($found_id); nothing was installed"
+  spctl --assess --type execute "$1" >/dev/null 2>&1 \
+    || stop "macOS doesn't accept Murmur.app (not notarized); nothing was installed"
+  echo "Signature OK (Developer ID, notarized)"
+}
+
+this_mac_can_run_murmur() {
+  version=$(sw_vers -productVersion 2>/dev/null || echo 0)
+  [ "${version%%.*}" -ge 14 ] 2>/dev/null || stop "Murmur needs macOS 14 or newer (this Mac has $version)."
+  chip=${MURMUR_ARCH:-}
+  if [ -z "$chip" ]; then
+    # A Terminal running under Rosetta reports x86_64 from uname, so ask the hardware.
+    if [ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = 1 ]; then chip=arm64; else chip=$(uname -m); fi
+  fi
+  [ "$chip" = arm64 ] || stop "Murmur needs a Mac with Apple silicon (this Mac is $chip)."
+  command -v hdiutil >/dev/null 2>&1 || stop "hdiutil not found"
+}
+
+install_on_mac() {
+  this_mac_can_run_murmur
+
+  folder=${MURMUR_INSTALL_DIR:-}
+  if [ -z "$folder" ]; then
+    if [ -w /Applications ]; then
+      folder=/Applications
+    else
+      folder="$HOME/Applications"
+      echo "/Applications isn't writable for this user, so Murmur goes in $folder"
+    fi
   fi
 
-  download_checked "$DMG_NAME"
+  workdir=$(mktemp -d "${TMPDIR:-/tmp}/murmur-install.XXXXXX")
+  echo "Downloading $dmg"
+  download "$sums"
+  download "$dmg"
+  check_download "$dmg"
 
-  MNT="$TMP/mnt"
-  mkdir "$MNT"
-  hdiutil attach -nobrowse -readonly -noautoopen -quiet -mountpoint "$MNT" "$TMP/$DMG_NAME" \
-    || fail "couldn't open $DMG_NAME"
-  [ -d "$MNT/Murmur.app" ] || fail "Murmur.app isn't in $DMG_NAME"
-  check_signature "$MNT/Murmur.app"
+  mountpoint="$workdir/volume"
+  mkdir "$mountpoint"
+  hdiutil attach -readonly -nobrowse -noautoopen -quiet -mountpoint "$mountpoint" "$workdir/$dmg" \
+    || stop "couldn't open $dmg"
+  [ -d "$mountpoint/Murmur.app" ] || stop "Murmur.app isn't in $dmg"
+  check_app "$mountpoint/Murmur.app"
 
-  mkdir -p "$DEST" || fail "can't create $DEST"
-  [ -w "$DEST" ] || fail "can't write to $DEST"
-  STAGE="$DEST/.Murmur.app.installing"
-  rm -rf "$STAGE"
-  ditto "$MNT/Murmur.app" "$STAGE" || fail "couldn't copy Murmur.app to $DEST"
-  hdiutil detach -quiet "$MNT" >/dev/null 2>&1 || hdiutil detach -force -quiet "$MNT" >/dev/null 2>&1 || true
-  MNT=""
+  mkdir -p "$folder" || stop "can't create $folder"
+  [ -w "$folder" ] || stop "can't write to $folder"
+  incoming="$folder/Murmur.app.new"
+  rm -rf "$incoming"
+  ditto "$mountpoint/Murmur.app" "$incoming" || stop "couldn't copy Murmur.app to $folder"
+  hdiutil detach -quiet "$mountpoint" >/dev/null 2>&1 || hdiutil detach -force -quiet "$mountpoint" >/dev/null 2>&1 || true
+  mountpoint=''
 
-  # A Murmur that's running is asked to quit (as its menu does), so the new one opens cleanly. Not when installing
-  # somewhere of your own (MURMUR_INSTALL_DIR): that one may not be the Murmur you use.
-  was_running=0
-  if [ -z "${MURMUR_INSTALL_DIR:-}" ] && { pgrep -x MurmurApp >/dev/null 2>&1 || pgrep -x Murmur >/dev/null 2>&1; }; then
-    was_running=1
-    osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
-    i=0
-    while { pgrep -x MurmurApp >/dev/null 2>&1 || pgrep -x Murmur >/dev/null 2>&1; } && [ "$i" -lt 20 ]; do
+  # Quit the Murmur you use (as its menu would) so the new one starts clean, and open it again after. A copy going
+  # into a folder of your own choosing is left alone: the running Murmur may not be that one.
+  reopen=0
+  if [ -z "${MURMUR_INSTALL_DIR:-}" ] && murmur_is_running; then
+    reopen=1
+    osascript -e "tell application id \"$app_id\" to quit" >/dev/null 2>&1 || true
+    tries=0
+    while murmur_is_running && [ "$tries" -lt 20 ]; do
       sleep 0.5
-      i=$((i + 1))
+      tries=$((tries + 1))
     done
   fi
 
-  if [ -e "$DEST/Murmur.app" ]; then
-    rm -rf "$DEST/Murmur.app" || fail "couldn't replace $DEST/Murmur.app"
+  if [ -e "$folder/Murmur.app" ]; then
+    rm -rf "$folder/Murmur.app" || stop "couldn't replace $folder/Murmur.app"
   fi
-  mv "$STAGE" "$DEST/Murmur.app" || fail "couldn't move Murmur.app into $DEST"
-  STAGE=""
-  say "Installed $DEST/Murmur.app"
+  mv "$incoming" "$folder/Murmur.app" || stop "couldn't move Murmur.app into $folder"
+  incoming=''
+  echo "Installed $folder/Murmur.app"
 
-  if [ "${MURMUR_NO_OPEN:-0}" != 1 ] || [ "$was_running" = 1 ]; then
-    open "$DEST/Murmur.app" || say "Open it from $DEST."
+  if [ "${MURMUR_NO_OPEN:-0}" != 1 ] || [ "$reopen" = 1 ]; then
+    open "$folder/Murmur.app" || echo "Open Murmur from $folder."
   fi
 }
 
-main() {
-  trap cleanup EXIT
+run() {
+  trap tidy_up EXIT
   trap 'exit 130' INT TERM
-  command -v curl >/dev/null 2>&1 || fail "curl not found"
-  release_base
-  os=${MURMUR_OS:-$(uname -s)}
-  case "$os" in
-    Darwin | darwin) install_macos ;;
+  command -v curl >/dev/null 2>&1 || stop "curl not found"
+  release=${MURMUR_RELEASE_URL:-https://github.com/shubhamsWEB/murmur-app/releases/latest/download}
+  release=${release%/}
+  system=${MURMUR_OS:-$(uname -s)}
+  case "$system" in
+    Darwin | darwin) install_on_mac ;;
     MINGW* | MSYS* | CYGWIN* | Windows* | windows)
-      say "On Windows, run this in PowerShell (it checks the download the same way):"
-      say "  irm $PS1_URL | iex"
+      echo "On Windows, run this in PowerShell instead (it checks the download the same way):"
+      echo "  $windows_line"
       ;;
-    Linux | linux) fail "there's no Murmur for Linux to download yet. Murmur is for Macs with Apple silicon and Windows." ;;
-    *) fail "there's no Murmur for $os. Murmur is for Macs with Apple silicon and Windows." ;;
+    Linux | linux) stop "there's no Murmur for Linux to download yet. Murmur is for Macs with Apple silicon and Windows." ;;
+    *) stop "there's no Murmur for $system. Murmur is for Macs with Apple silicon and Windows." ;;
   esac
 }
 
-# Everything runs from here, so a download cut short by the network runs nothing.
-main "$@"
+# The whole script is read before anything runs, so a download cut short does nothing.
+run "$@"
