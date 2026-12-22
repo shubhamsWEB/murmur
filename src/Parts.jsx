@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bird } from "./Bird";
 import { Down, Out, Star } from "./Icons";
-import { onWindows } from "./release";
+import { isOut, onWindows } from "./release";
 import { count, useStars } from "./repo";
 import { links } from "./content";
 import { guides } from "./guides";
@@ -33,8 +33,8 @@ export function useOnWindows() {
   return windows;
 }
 
-/** What the version something came with is called where it's shown: "New in 1.11". */
-export const New = ({ in: version, children }) => <span className="new">New in {version}{children}</span>;
+/** The version something came with, where it's shown: "New in 1.11", or "Coming in 1.11" until that's out. */
+export const New = ({ in: version, children }) => <span className="new">{isOut(version) ? "New" : "Coming"} in {version}{children}</span>;
 
 /** A section on the paper: a hairline that draws itself across the top, and its name up the side. */
 export function Section({ id, name, className = "", labelledBy, children }) {

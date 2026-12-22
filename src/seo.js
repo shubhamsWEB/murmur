@@ -1,7 +1,7 @@
 /* global __MURMUR_VERSION__, __MURMUR_DMG_MB__ */
 import { guides } from "./guides";
 import { models, questions } from "./content";
-import { downloadUrl, releasesUrl, windowsInstaller } from "./release";
+import { downloadUrl, isOut, releasesUrl, windowsInstaller } from "./release";
 import { recentReleases } from "./releases";
 import { chapters, film, length } from "./launch";
 
@@ -23,7 +23,7 @@ export const home = {
   title: "Murmur: free voice typing & AI meeting notes, Mac & Windows",
   description: "Free, open-source voice assistant for Mac and Windows: Murmur types what you say in any app, takes meeting notes with live answers, hidden from screen sharing.",
   shareTitle: "Murmur: say it, and it’s typed. Free, for Mac and Windows",
-  shareDescription: "A free, open-source voice assistant that types what you say, takes your meeting notes and does whole jobs across your apps. New in 1.11: reminders, and jobs it does at the time you set.",
+  shareDescription: `A free, open-source voice assistant that types what you say, takes your meeting notes and does whole jobs across your apps. ${isOut("1.11") ? "New" : "Coming"} in 1.11: reminders, and jobs it does at the time you set.`,
   shareImageAlt: "“Say it, and it’s typed.” on speckled paper, torn open on a painted marsh at dawn, with Murmur’s coral bird.",
 };
 
@@ -249,7 +249,7 @@ export function llmsText(site) {
     "",
     "- Price: free. No account needed, no subscription, no word limit. Open source under the MIT licence.",
     "- Murmur Cloud (optional): runs commands, Live mode and meeting notes on larger models, free up to a monthly allowance, with an email sign-in. It gets text, never pictures of the screen, and never Murmur's memory.",
-    "- Reminders and scheduled tasks (Mac, since 1.11): \"remind me in 20 minutes\" or \"every weekday at 9, open my dashboard\", listed on the Scheduled page and kept on the Mac.",
+    `- Reminders and scheduled tasks (Mac, ${isOut("1.11") ? "since" : "coming in"} 1.11): "remind me in 20 minutes" or "every weekday at 9, open my dashboard", listed on the Scheduled page and kept on the Mac.`,
     "- Live mode (Mac): hands-free commands with an orb that shows listening, thinking, working, waiting, done or failed. Results are left on the screen: two things opened side by side, differences marked, and a small table.",
     "- Platforms: macOS 14 or later on Apple silicon (M1 or later); 64-bit Windows 10 and 11.",
     `- Latest version: ${version}. The Mac app is signed and notarized by Apple and updates itself; the Windows installer isn't code-signed yet.`,
