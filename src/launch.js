@@ -2,30 +2,33 @@
 // chapters match public/media/film/chapters.vtt (the player's timeline); change both together.
 export const film = {
   path: "/film/",
-  title: "Murmur demo video: voice typing, meeting notes and an AI assistant",
-  description: "Watch a day with Murmur in 70 seconds: voice typing in any app, cleanup in Hindi-English, a long report read for you, whole jobs, meeting notes hidden from screen sharing, and memory.",
-  name: "A day with Murmur: hold a key and say it",
-  duration: 70,
-  uploaded: "2026-11-19T12:00:00+05:30",
+  title: "Murmur film: voice typing, reminders, meeting notes and more",
+  description: "Watch Murmur in 96 seconds: voice typing in any app, Hindi and 25 more languages, replies, reminders, Live mode, meeting notes hidden from screen sharing, and more.",
+  name: "Murmur: say it, and it’s typed",
+  duration: 96,
+  uploaded: "2026-12-22T20:00:00+05:30",
   youtube: null,
-  label: "A day with Murmur: hold a key and speak, and it types into Slack; it tidies your ums in English and Hinglish, reads a 400-page report, sends a resume after asking, takes meeting notes and drafts your answer without showing in the screen share, remembers your day, and costs nothing.",
+  label: "The Murmur film: a coral bird kicks a keyboard away, then holds one key and speaks. Murmur types into any app, takes out the ums, mixes Hindi and English, writes a reply, compares two flats, sets reminders, sends a resume in Live mode, takes meeting notes only you can see, turns Spanish into English, finds a file and remembers a promise. It is free, open source, and for Mac and Windows.",
 };
 
 // [start, end, title, what it shows], in seconds.
 export const chapters = [
-  [0, 7.7, "Hold a key, say it", "You think faster than you type: one key starts Murmur."],
-  [7.7, 14, "Types in any app", "A message said aloud and typed into Slack, wherever the cursor is."],
-  [14, 21.3, "Cleanup and languages", "The ums and corrections taken out, in English, Hinglish and 25 more languages."],
-  [21.3, 27.9, "Reads it for you", "A 400-page report turned into three lines."],
-  [27.9, 35.9, "Whole jobs", "A resume found, attached and sent, after asking first."],
-  [35.9, 44.4, "Meeting notes", "Notes taken on a call, and an answer drafted when you're asked."],
-  [44.4, 48.2, "Hidden from screen share", "The meeting panel left out of the share and the recording."],
-  [48.2, 53.8, "It remembers your day", "On a Mac: the day kept, and your flight time when you ask."],
-  [53.8, 70, "Free and open source", "Three subscriptions elsewhere, nothing here, and it runs on your computer."],
+  [0, 9.1, "Good morning", "You’ve got a lot to say today. Don’t type it, just say it."],
+  [9.1, 15.5, "Types in any app", "Hold one key and talk: it lands in Slack, Mail, Notes or WhatsApp."],
+  [15.5, 21.4, "Changed your mind?", "The “um” and the time you corrected are taken out."],
+  [21.4, 26.8, "Hindi, and 25 more", "Hindi and English mixed, typed in English letters, and 25 more languages."],
+  [26.8, 33.8, "Writes your reply", "On a Mac: tap the key once and the reply is written. You press send."],
+  [33.8, 41.8, "Compares for you", "On a Mac: two flats side by side, with the differences circled."],
+  [41.8, 49.8, "Reminders and schedules", "On a Mac: a call to Papa at six, and a dashboard every weekday at nine."],
+  [49.8, 57.9, "Live, hands-free", "On a Mac: keep talking while the orb shows each step of sending a resume."],
+  [57.9, 67, "Meeting notes", "Notes taken on a call, an answer ready when you’re asked, and only you can see it."],
+  [67, 71.3, "Spanish into English", "On a Mac: what they say on the call, read in your language."],
+  [71.3, 77.7, "Finds and remembers", "A file found from its description, and on a Mac, what you promised."],
+  [77.7, 96.4, "Private, open and free", "Your voice stays on your computer, on Mac and Windows, and it costs nothing."],
 ];
 
 const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen"];
-// The length, three ways: "1:10", "1 minute 10 seconds", and the chapter count in words.
+// The length, three ways: "1:36", "1 minute 36 seconds", and the chapter count in words.
 export const length = {
   clock: `${Math.floor(film.duration / 60)}:${String(film.duration % 60).padStart(2, "0")}`,
   spoken: `${Math.floor(film.duration / 60)} minute${Math.floor(film.duration / 60) === 1 ? "" : "s"}${film.duration % 60 ? ` ${film.duration % 60} seconds` : ""}`,

@@ -33,12 +33,12 @@ export default function FilmPage() {
       <main id="main">
         <section className="guide-top film-top" aria-labelledby="film-title">
           <nav className="crumbs" aria-label="Breadcrumb"><ol><li><a href={base}>Murmur</a></li><li><span aria-current="page">The film</span></li></ol></nav>
-          <h1 id="film-title">A day with Murmur, in {film.duration} seconds</h1>
+          <h1 id="film-title">Everything you can say, in {film.duration} seconds</h1>
           <section id="the-film" aria-label={`The film, ${length.spoken}`}>
             <Film asVideo startAt={startAt} request={request} />
             {film.youtube && <p className="small"><a href={film.youtube}>Watch it on YouTube</a></p>}
           </section>
-          <p className="lede">Murmur is a free, open-source voice assistant for Mac and Windows. The film follows one working day. Hold a key and talk: it types in any app, tidies what you said, reads a long report for you, works through a whole job, takes notes in your meetings without showing in the screen share, and remembers your day. It’s free, and your voice stays on your computer.</p>
+          <p className="lede">Murmur is a free, open-source voice assistant for Mac and Windows. In the film, a small coral bird shows you round. Hold a key and talk: it types in any app and tidies what you said. It writes your replies, compares two things side by side, keeps your reminders, and takes notes in your meetings without showing in the screen share. It’s free, and by default your voice stays on your computer.</p>
         </section>
 
         <Section className="part" labelledBy="chapters-title">

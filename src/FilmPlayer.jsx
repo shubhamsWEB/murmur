@@ -74,7 +74,7 @@ export default function FilmPlayer({ label, onReady }) {
     fallback: <a href={film.file}>Download the film (MP4)</a>,
   };
   return (
-    <VideoPlayer poster={film.poster} title="A day with Murmur">
+    <VideoPlayer poster={film.poster} title="Murmur: say it, and it’s typed">
       <VideoSkin className="film-player">
         {stream ? (
           <HlsVideo key="stream" ref={media} src={film.stream} {...common}><Tracks /></HlsVideo>

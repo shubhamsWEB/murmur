@@ -266,7 +266,7 @@ export function llmsText(site) {
     "## Pages",
     "",
     `- [Murmur, the voice assistant](${site}/): everything Murmur does, with the film, the models, privacy, shortcuts and FAQ.`,
-    `- [The film: a day with Murmur](${site}${film.path}): ${film.description}${film.youtube ? ` Also on YouTube: ${film.youtube}` : ""}`,
+    `- [The film](${site}${film.path}): ${film.description}${film.youtube ? ` Also on YouTube: ${film.youtube}` : ""}`,
     ...guides.map((g) => `- [${g.nav}](${site}${g.path}): ${g.description}`),
     "",
     "## Download",
