@@ -4,9 +4,9 @@
 #     (every 2 s, so the player can switch between them), and the audio once (AAC) beside them;
 #   public/media/film/storyboard.jpg and storyboard.vtt: a frame every 2 s for the timeline previews.
 # Chapters (public/media/film/chapters.vtt) are written by hand: one cue per chapter, its title as the text.
-# The MP4 beside them (public/media/murmur-launch.mp4) stays as the fallback and the link-preview video.
+# The MP4 beside them (public/media/murmur-film.mp4) stays as the fallback and the link-preview video.
 #
-#   scripts/film.sh ~/Movies/murmur-launch-master.mp4
+#   scripts/film.sh ~/Movies/murmur-film-master.mp4
 set -euo pipefail
 cd "$(dirname "$0")/.."
 MASTER="${1:?usage: scripts/film.sh <master.mp4>}"

@@ -10,6 +10,16 @@ export const downloadUrl = import.meta.env.VITE_DOWNLOAD_URL || `${releasesUrl}/
 // Filled in at build time by vite.config.js (from the latest release, or the app's Info.plist and DMG).
 const built = { version: __MURMUR_VERSION__, sizeMB: __MURMUR_DMG_MB__ };
 
+// Whether a version ("1.11", "1.11.2") can be downloaded yet, by the release the site was built with. The site can go
+// live before a release: what's in it says "Coming in" until it's out, and the hourly build turns that to "New in".
+export function isOut(version) {
+  if (built.version === "0.1.0") return true; // built without GitHub: the newest version isn't known
+  const parts = (v) => String(v).split(".").map(Number);
+  const [want, have] = [parts(version), parts(built.version)];
+  for (let i = 0; i < want.length; i++) if (want[i] !== (have[i] ?? 0)) return want[i] < (have[i] ?? 0);
+  return true;
+}
+
 // The version and size shown on the page: what the site was built with, refreshed from GitHub when the page
 // opens, so a new release shows up without redeploying the site.
 export function useRelease() {

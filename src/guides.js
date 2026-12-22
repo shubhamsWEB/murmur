@@ -49,7 +49,7 @@ export const guides = [
       {
         h2: "Where Wispr Flow may suit you better",
         paragraphs: [
-          "Murmur has no phone app; it’s for your Mac and your PC. On a Mac it needs Apple silicon and macOS 14 or later. On Windows it does dictation, AI cleanup, voice commands and file search; reading your screen, sending messages and memory are on the Mac for now. If you dictate mostly on your phone, a service that syncs across devices may suit you better.",
+          "Murmur has no phone app; it’s for your Mac and your PC. On a Mac it needs Apple silicon and macOS 14 or later. On Windows it does dictation, AI cleanup, voice commands, file search and meeting notes, and reads your screen and clicks for you; sending messages and memory are on the Mac for now. If you dictate mostly on your phone, a service that syncs across devices may suit you better.",
         ],
       },
     ],
@@ -78,7 +78,7 @@ export const guides = [
           ["Notes worth keeping", "What was decided, who does what and by when, the numbers and names. Saved with the full transcript when the call ends, with a follow-up email drafted if you want one."],
           ["It sees the shared screen", "Ask about the slide or chart someone is presenting and Murmur answers from what’s on it."],
           ["Recap, follow-ups, what to say next", "Lost the thread? Ask for a recap. Want to dig in? Ask for follow-up questions. Or ask it anything privately, mid-call."],
-          ["Your AI, your choice", "Answer with Claude, OpenAI or Sarvam using your own key, or with a model that runs on your own computer."],
+          ["Your AI, your choice", "Answer with a model that runs on your own computer, with Murmur Cloud, or with Claude, OpenAI or Sarvam using your own key."],
         ],
       },
       {
@@ -89,27 +89,27 @@ export const guides = [
             ["Murmur", "Free", "Included", "Mac and Windows", "Open source (MIT)"],
             ["Cluely", "Free with limits, Pro $19.99 a month", "On the $149.99 a month plan", "Mac and iPhone", "Closed"],
           ],
-          note: `Cluely’s prices and plans as listed on its own pricing page in ${comparedOn}. Check theirs for the latest. With Murmur, a cloud AI is paid for with your own key, at that provider’s prices; a model on your computer costs nothing.`,
+          note: `Cluely’s prices and plans as listed on its own pricing page in ${comparedOn}. Check theirs for the latest. With Murmur, a cloud AI is paid for with your own key, at that provider’s prices; a model on your computer costs nothing, and Murmur Cloud is free up to a monthly allowance.`,
         },
       },
       {
         h2: "Where Murmur is different",
         paragraphs: [
           "Nothing is held back for a higher plan, because there are no plans. Hiding from screen sharing, unlimited answers and unlimited notes are simply how Murmur works.",
-          "You decide where your meeting goes. Speech can be turned into text on your own computer, and answers can come from a model on your computer too, so a whole meeting can stay on your machine. If you’d rather have Claude or OpenAI answer, the conversation goes to that provider with your own key, and nowhere else. Murmur has no servers of its own.",
+          "You decide where your meeting goes. Speech can be turned into text on your own computer, and answers can come from a model on your computer too, so a whole meeting can stay on your machine. If you’d rather have Claude or OpenAI answer, the conversation goes to that provider with your own key. With Murmur Cloud it goes through Murmur’s server, which doesn’t store it.",
           "And meetings are one part of it. The same app types what you say in any app, answers questions about your screen, finds your files and carries out whole jobs across your apps.",
         ],
       },
       {
         h2: "Where Cluely may suit you better",
         paragraphs: [
-          "Murmur has no phone app, and nothing to set up for a team. With a cloud AI you bring your own key, which takes a few minutes the first time. If you want one subscription with everything arranged for you, or notes on your phone, Cluely may suit you better.",
+          "Murmur has no phone app, and nothing to set up for a team. To use Claude or OpenAI you bring your own key, which takes a few minutes the first time. If you want one subscription with everything arranged for you, or notes on your phone, Cluely may suit you better.",
           "Whichever you use: tell the people you meet that you’re taking notes. In many places the law asks you to, and it’s the decent thing to do.",
         ],
       },
     ],
     faq: [
-      ["Is Murmur really a free Cluely alternative?", "Yes. Murmur is free and open source, with live answers, meeting notes and hiding from screen sharing included. If you answer with Claude, OpenAI or Sarvam, you pay that provider for what you use with your own key; a model on your own computer costs nothing."],
+      ["Is Murmur really a free Cluely alternative?", "Yes. Murmur is free and open source, with live answers, meeting notes and hiding from screen sharing included. If you answer with Claude, OpenAI or Sarvam, you pay that provider for what you use with your own key; a model on your own computer costs nothing, and Murmur Cloud is free up to a monthly allowance."],
       ["Is Murmur hidden from screen sharing?", "Yes. Its meeting panel is left out of shared screens and recordings on Mac and Windows, and no bot joins your call."],
       ["Does Murmur work on Windows?", "Yes. Meeting notes and live answers work on 64-bit Windows 10 and 11, and on Macs with Apple silicon."],
       ["Which meeting apps does it work with?", "Any call on your computer: Zoom, Microsoft Teams, Google Meet in a browser, Slack huddles, Webex, Discord and others. Murmur listens to the call’s sound and your microphone, so there’s nothing to install in the meeting app."],
@@ -152,15 +152,15 @@ export const guides = [
         h2: "How it works",
         paragraphs: [
           "When Zoom, Teams, a browser or another call app turns on your microphone, Murmur asks whether to take notes. Say yes and a panel opens beside the call, which only you see: it’s left out of screen sharing and recordings.",
-          "Speech is turned into text on your own computer by default, in English, Hinglish or 25 more languages, or by Sarvam or OpenAI if you choose. The notes are written by the AI you pick: Claude, OpenAI or Sarvam with your own key, or a model on your computer.",
+          "Speech is turned into text on your own computer by default, in English, Hinglish or 25 more languages, or by Sarvam or OpenAI if you choose. The notes are written by the AI you pick: a model on your computer, Murmur Cloud, or Claude, OpenAI or Sarvam with your own key.",
           "During the call the same panel can answer questions you’re asked, recap what you missed, and suggest what to ask next.",
         ],
       },
     ],
     faq: [
       ["Does a bot join my meeting?", "No. Murmur listens from your own computer, so nothing is added to the call and nothing shows in the list of people."],
-      ["Is it free?", "Yes. Murmur is free and open source. If notes are written by Claude, OpenAI or Sarvam, you pay that provider with your own key; a model on your own computer costs nothing."],
-      ["Where are my meeting notes stored?", "In Documents › Murmur Meetings on your own computer, one Markdown file per meeting with the notes and the transcript. Murmur has no servers."],
+      ["Is it free?", "Yes. Murmur is free and open source. If notes are written by Claude, OpenAI or Sarvam, you pay that provider with your own key; a model on your own computer costs nothing, and Murmur Cloud is free up to a monthly allowance."],
+      ["Where are my meeting notes stored?", "In Documents › Murmur Meetings on your own computer, one Markdown file per meeting with the notes and the transcript. Murmur keeps no copy anywhere else."],
       ["Should I tell people I’m taking notes?", "Yes. Tell the people in the meeting; in many places the law asks you to before anything is recorded or transcribed."],
     ],
   },
@@ -191,7 +191,7 @@ export const guides = [
             ["Murmur", "Free, no limits", "From your computer; nothing joins", "A file on your computer", "Open source (MIT)"],
             ["Granola", "Free with 30 days of history, Business $14 a user a month", "From your computer; nothing joins", "Granola’s cloud", "Closed"],
           ],
-          note: `Their prices and plans as listed on their own sites in ${comparedOn}. Check theirs for the latest. With Murmur, a cloud AI is paid for with your own key; a model on your computer costs nothing.`,
+          note: `Their prices and plans as listed on their own sites in ${comparedOn}. Check theirs for the latest. With Murmur, a cloud AI is paid for with your own key; a model on your computer costs nothing, and Murmur Cloud is free up to a monthly allowance.`,
         },
       },
       {
@@ -210,9 +210,9 @@ export const guides = [
       },
     ],
     faq: [
-      ["Is Murmur really free?", "Yes. Murmur is free and open source, with no limit on meetings or minutes. If notes and answers are written by Claude, OpenAI or Sarvam, you pay that provider with your own key; a model on your own computer costs nothing."],
+      ["Is Murmur really free?", "Yes. Murmur is free and open source, with no limit on meetings or minutes. If notes and answers are written by Claude, OpenAI or Sarvam, you pay that provider with your own key; a model on your own computer costs nothing, and Murmur Cloud is free up to a monthly allowance."],
       ["Does a bot join my meeting?", "No. Murmur listens from your own computer, so nothing is added to the call and nothing shows in the list of people."],
-      ["Where are my notes kept?", "In Documents › Murmur Meetings on your own computer, one Markdown file per meeting with the notes and the transcript. Murmur has no servers."],
+      ["Where are my notes kept?", "In Documents › Murmur Meetings on your own computer, one Markdown file per meeting with the notes and the transcript. Murmur keeps no copy anywhere else."],
       ["Should I tell people I’m taking notes?", "Yes. Tell the people in the meeting; in many places the law asks you to before anything is recorded or transcribed."],
     ],
   },
@@ -243,7 +243,7 @@ export const guides = [
             ["Murmur", "Free, no limits", "From your computer; nothing joins", "A file on your computer", "Open source (MIT)"],
             ["Otter", "Free for 300 minutes a month, Pro $16.99 a month", "Usually a notetaker that joins the call", "Otter’s cloud", "Closed"],
           ],
-          note: `Their prices and plans as listed on their own sites in ${comparedOn}. Check theirs for the latest. With Murmur, a cloud AI is paid for with your own key; a model on your computer costs nothing.`,
+          note: `Their prices and plans as listed on their own sites in ${comparedOn}. Check theirs for the latest. With Murmur, a cloud AI is paid for with your own key; a model on your computer costs nothing, and Murmur Cloud is free up to a monthly allowance.`,
         },
       },
       {
@@ -262,9 +262,9 @@ export const guides = [
       },
     ],
     faq: [
-      ["Is Murmur really free?", "Yes. Murmur is free and open source, with no limit on meetings or minutes. If notes and answers are written by Claude, OpenAI or Sarvam, you pay that provider with your own key; a model on your own computer costs nothing."],
+      ["Is Murmur really free?", "Yes. Murmur is free and open source, with no limit on meetings or minutes. If notes and answers are written by Claude, OpenAI or Sarvam, you pay that provider with your own key; a model on your own computer costs nothing, and Murmur Cloud is free up to a monthly allowance."],
       ["Does a bot join my meeting?", "No. Murmur listens from your own computer, so nothing is added to the call and nothing shows in the list of people."],
-      ["Where are my notes kept?", "In Documents › Murmur Meetings on your own computer, one Markdown file per meeting with the notes and the transcript. Murmur has no servers."],
+      ["Where are my notes kept?", "In Documents › Murmur Meetings on your own computer, one Markdown file per meeting with the notes and the transcript. Murmur keeps no copy anywhere else."],
       ["Should I tell people I’m taking notes?", "Yes. Tell the people in the meeting; in many places the law asks you to before anything is recorded or transcribed."],
     ],
   },
@@ -295,7 +295,7 @@ export const guides = [
             ["Murmur", "Free, no limits", "From your computer; nothing joins", "A file on your computer", "Open source (MIT)"],
             ["Fireflies", "Free with limits, Pro $10 a seat a month billed yearly", "Usually a notetaker that joins the call", "Fireflies’s cloud", "Closed"],
           ],
-          note: `Their prices and plans as listed on their own sites in ${comparedOn}. Check theirs for the latest. With Murmur, a cloud AI is paid for with your own key; a model on your computer costs nothing.`,
+          note: `Their prices and plans as listed on their own sites in ${comparedOn}. Check theirs for the latest. With Murmur, a cloud AI is paid for with your own key; a model on your computer costs nothing, and Murmur Cloud is free up to a monthly allowance.`,
         },
       },
       {
@@ -314,9 +314,9 @@ export const guides = [
       },
     ],
     faq: [
-      ["Is Murmur really free?", "Yes. Murmur is free and open source, with no limit on meetings or minutes. If notes and answers are written by Claude, OpenAI or Sarvam, you pay that provider with your own key; a model on your own computer costs nothing."],
+      ["Is Murmur really free?", "Yes. Murmur is free and open source, with no limit on meetings or minutes. If notes and answers are written by Claude, OpenAI or Sarvam, you pay that provider with your own key; a model on your own computer costs nothing, and Murmur Cloud is free up to a monthly allowance."],
       ["Does a bot join my meeting?", "No. Murmur listens from your own computer, so nothing is added to the call and nothing shows in the list of people."],
-      ["Where are my notes kept?", "In Documents › Murmur Meetings on your own computer, one Markdown file per meeting with the notes and the transcript. Murmur has no servers."],
+      ["Where are my notes kept?", "In Documents › Murmur Meetings on your own computer, one Markdown file per meeting with the notes and the transcript. Murmur keeps no copy anywhere else."],
       ["Should I tell people I’m taking notes?", "Yes. Tell the people in the meeting; in many places the law asks you to before anything is recorded or transcribed."],
     ],
   },
@@ -347,7 +347,7 @@ export const guides = [
             ["Murmur", "Free, no limits", "From your computer; nothing joins", "A file on your computer", "Open source (MIT)"],
             ["Fathom", "Free with limits, Premium $20 a month", "A notetaker that joins the call (bot-free capture in beta on Mac)", "Fathom’s cloud", "Closed"],
           ],
-          note: `Their prices and plans as listed on their own sites in ${comparedOn}. Check theirs for the latest. With Murmur, a cloud AI is paid for with your own key; a model on your computer costs nothing.`,
+          note: `Their prices and plans as listed on their own sites in ${comparedOn}. Check theirs for the latest. With Murmur, a cloud AI is paid for with your own key; a model on your computer costs nothing, and Murmur Cloud is free up to a monthly allowance.`,
         },
       },
       {
@@ -366,9 +366,9 @@ export const guides = [
       },
     ],
     faq: [
-      ["Is Murmur really free?", "Yes. Murmur is free and open source, with no limit on meetings or minutes. If notes and answers are written by Claude, OpenAI or Sarvam, you pay that provider with your own key; a model on your own computer costs nothing."],
+      ["Is Murmur really free?", "Yes. Murmur is free and open source, with no limit on meetings or minutes. If notes and answers are written by Claude, OpenAI or Sarvam, you pay that provider with your own key; a model on your own computer costs nothing, and Murmur Cloud is free up to a monthly allowance."],
       ["Does a bot join my meeting?", "No. Murmur listens from your own computer, so nothing is added to the call and nothing shows in the list of people."],
-      ["Where are my notes kept?", "In Documents › Murmur Meetings on your own computer, one Markdown file per meeting with the notes and the transcript. Murmur has no servers."],
+      ["Where are my notes kept?", "In Documents › Murmur Meetings on your own computer, one Markdown file per meeting with the notes and the transcript. Murmur keeps no copy anywhere else."],
       ["Should I tell people I’m taking notes?", "Yes. Tell the people in the meeting; in many places the law asks you to before anything is recorded or transcribed."],
     ],
   },
@@ -399,7 +399,7 @@ export const guides = [
             ["Murmur", "Free, no limits", "Included", "Mac and Windows", "Open source (MIT)"],
             ["Final Round AI", "Preparation free; live copilot from $25 a month", "Stealth Mode on Pro", "Mac and Windows", "Closed"],
           ],
-          note: `Their prices and plans as listed on their own sites in ${comparedOn}. Check theirs for the latest. With Murmur, a cloud AI is paid for with your own key; a model on your computer costs nothing.`,
+          note: `Their prices and plans as listed on their own sites in ${comparedOn}. Check theirs for the latest. With Murmur, a cloud AI is paid for with your own key; a model on your computer costs nothing, and Murmur Cloud is free up to a monthly allowance.`,
         },
       },
       {
@@ -419,9 +419,9 @@ export const guides = [
       },
     ],
     faq: [
-      ["Is Murmur really free?", "Yes. Murmur is free and open source, with no limit on meetings or minutes. If notes and answers are written by Claude, OpenAI or Sarvam, you pay that provider with your own key; a model on your own computer costs nothing."],
+      ["Is Murmur really free?", "Yes. Murmur is free and open source, with no limit on meetings or minutes. If notes and answers are written by Claude, OpenAI or Sarvam, you pay that provider with your own key; a model on your own computer costs nothing, and Murmur Cloud is free up to a monthly allowance."],
       ["Is Murmur hidden from screen sharing?", "Yes. Its meeting panel is left out of shared screens and recordings on Mac and Windows, and no bot joins your call."],
-      ["Where are my notes kept?", "In Documents › Murmur Meetings on your own computer, one Markdown file per meeting with the notes and the transcript. Murmur has no servers."],
+      ["Where are my notes kept?", "In Documents › Murmur Meetings on your own computer, one Markdown file per meeting with the notes and the transcript. Murmur keeps no copy anywhere else."],
       ["Should I tell people I’m taking notes?", "Yes. Tell the people in the meeting; in many places the law asks you to before anything is recorded or transcribed."],
     ],
   },

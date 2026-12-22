@@ -1,126 +1,77 @@
-import { Hi } from "./Collage";
-import { Check, DownloadButton, Head, SiteFooter, SiteHeader, useOnWindows } from "./Parts";
+import { Check, DownloadButton, Section, SiteFooter, SiteHeader, useOnWindows } from "./Parts";
+import { Answers } from "./home/Terms";
 import { downloadUrl, useWindowsRelease } from "./release";
-import { useScrollMotion } from "./motion";
+import { usePageMotion } from "./motion";
 import { models, parity } from "./content";
 
-// One guide page (src/guides.js): a heading that says what the page is about, then its sections and questions, in
-// the same pieces as the home page.
+// One guide page (src/guides.js): a heading that says what the page is about, then its sections and questions, on the
+// same paper as the home page.
 
 const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-function Section({ section }) {
-  const id = slug(section.h2);
+/** A table that keeps its columns' names on a phone, where each row becomes its own block. */
+function Table({ head, rows }) {
   return (
-    <section className="block guide-section" aria-labelledby={id}>
-      <Head id={id} title={section.h2} />
-      {section.paragraphs && (
-        <div className="prose" data-reveal>{section.paragraphs.map((text) => <p key={text.slice(0, 40)}>{text}</p>)}</div>
-      )}
-      {section.points && (
-        <dl className="details pair">
-          {section.points.map(([title, text], i) => (
-            <div key={title} className="sticky" data-reveal data-delay={(i % 2) * 80}><dt>{title}</dt><dd>{text}</dd></div>
-          ))}
-        </dl>
-      )}
-      {section.steps && (
-        <ol className="steps guide-steps">
-          {section.steps.map(([title, detail], i) => <li key={title} data-reveal data-delay={i * 70}><strong>{title}</strong><span>{detail}</span></li>)}
-        </ol>
-      )}
-      {section.examples && (
-        <ul className="said">
-          {section.examples.map(([line, where], i) => (
-            <li key={line} className="scrap" data-reveal data-delay={i * 80}><q className="voice">{line}</q><span>{where}</span></li>
-          ))}
-        </ul>
-      )}
-      {section.table && (
-        <>
-          <div className="sheet taped compare-sheet" data-reveal>
-            <table className="model-table compare">
-              <thead><tr>{section.table.head.map((h, i) => <th key={h || i} scope="col">{h || <span className="sr-only">App</span>}</th>)}</tr></thead>
-              <tbody>
-                {section.table.rows.map(([name, ...cells]) => (
-                  <tr key={name} className={name === "Murmur" ? "is-murmur" : ""}>
-                    <th scope="row">{name}</th>
-                    {cells.map((cell, i) => <td key={i} data-label={section.table.head[i + 1]}>{cell}</td>)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="note" data-reveal>{section.table.note}</p>
-        </>
-      )}
-      {section.parity && (
-        <div className="sheet" data-reveal>
-          <table className="parity">
-            <thead><tr><th scope="col"><span className="sr-only">Feature</span></th><th scope="col">Mac</th><th scope="col">Windows</th></tr></thead>
-            <tbody>{parity.map(([what, m, w]) => <tr key={what}><th scope="row">{what}</th><td><Check value={m} /></td><td><Check value={w} /></td></tr>)}</tbody>
-          </table>
-        </div>
-      )}
-      {section.models && (
-        <div className="sheet taped" data-reveal>
-          <table className="model-table">
-            <thead><tr><th scope="col">What it does</th><th scope="col">Model</th><th scope="col">Details</th></tr></thead>
-            <tbody>
-              {models.map(([job, name, note]) => (
-                <tr key={job}><th scope="row">{job}</th><td className="model-name"><span>{name}</span></td><td>{note.replace(/^New\. /, "")}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
+    <table className="spec stacks">
+      <thead><tr>{head.map((h, i) => <th key={h || i} scope="col">{h || <span className="sr-only">App</span>}</th>)}</tr></thead>
+      <tbody>
+        {rows.map(([name, ...cells]) => (
+          <tr key={name} className={name === "Murmur" ? "is-murmur" : ""}><th scope="row">{name}</th>{cells.map((cell, i) => <td key={i} data-label={head[i + 1]}>{cell}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
+function Part({ section }) {
+  const id = slug(section.h2);
+  return (
+    <Section className="part" labelledBy={id}>
+      <h2 id={id}>{section.h2}</h2>
+      <div>
+        {section.paragraphs && <div className="prose">{section.paragraphs.map((text) => <p key={text.slice(0, 40)}>{text}</p>)}</div>}
+        {section.points && <dl className="points">{section.points.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>}
+        {section.steps && <ol className="howto">{section.steps.map(([title, detail]) => <li key={title}><b>{title}</b><span>{detail}</span></li>)}</ol>}
+        {section.examples && <ul className="lines">{section.examples.map(([line, where]) => <li key={line}><q>{line}</q><span>{where}</span></li>)}</ul>}
+        {section.table && <><Table head={section.table.head} rows={section.table.rows} /><p className="small">{section.table.note}</p></>}
+        {section.parity && <Table head={["Feature", "Mac", "Windows"]} rows={parity.map(([what, mac, win]) => [what, <Check value={mac} />, <Check value={win} />])} />}
+        {section.models && <Table head={["Job", "Model", "Details"]} rows={models} />}
+      </div>
+    </Section>
+  );
+}
+
+// A title's hyphenated words ("open-source") stay on one line.
+const whole = (title) => title.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span className="nowrap" key={i}>{part}</span> : part));
+
 export default function Guide({ guide }) {
-  const isWindows = useOnWindows();
+  const onWindows = useOnWindows();
   const windows = useWindowsRelease();
-  useScrollMotion();
-  const windowsFirst = isWindows || guide.path === "/voice-typing-windows/";
-  const mac = <DownloadButton os="mac" href={downloadUrl} quiet={windowsFirst} />;
-  const win = <DownloadButton os="windows" href={windows.url} quiet={!windowsFirst} />;
+  usePageMotion();
+  const windowsFirst = onWindows || guide.path === "/voice-typing-windows/";
   const base = import.meta.env.BASE_URL;
+  const buttons = [<DownloadButton key="mac" os="mac" href={downloadUrl} light={windowsFirst} />, <DownloadButton key="windows" os="windows" href={windows.url} light={!windowsFirst} />];
 
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <div className="progress" aria-hidden="true" />
       <SiteHeader />
-
-      <main id="main" className="guide">
-        <section className="guide-hero" aria-labelledby="guide-title">
-          <nav className="crumbs" aria-label="Breadcrumb">
-            <ol><li><a href={base}>Murmur</a></li><li><span aria-current="page">{guide.nav}</span></li></ol>
-          </nav>
-          <p className="guide-kicker">{guide.kicker}</p>
-          <h1 id="guide-title">{guide.h1} <Hi>{guide.hi}</Hi></h1>
-          <p className="hero-lede">{guide.lede}</p>
-          <div className="hero-actions">{windowsFirst ? <>{win}{mac}</> : <>{mac}{win}</>}</div>
-          <p className="hero-meta">Free and open source. Mac with Apple silicon on macOS 14 or later, or Windows 10 and 11.</p>
-        </section>
-
-        {guide.sections.map((section) => <Section key={section.h2} section={section} />)}
-
-        <section className="block faq-block" aria-labelledby="faq-title">
-          <div className="faq-side">
-            <Head id="faq-title" title="Questions" />
-            <p className="note" data-reveal><a className="text-link" href={`${base}#install`}>How to set Murmur up</a></p>
-          </div>
-          <div className="faq sheet" data-reveal>
-            {guide.faq.map(([q, a], i) => (
-              <details key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>
-            ))}
+      <main id="main">
+        <section className="guide-top" aria-labelledby="guide-title">
+          <nav className="crumbs" aria-label="Breadcrumb"><ol><li><a href={base}>Murmur</a></li><li><span aria-current="page">{guide.nav}</span></li></ol></nav>
+          <h1 id="guide-title">{whole(`${guide.h1} ${guide.hi}`)}</h1>
+          <div>
+            <p className="lede">{guide.lede}</p>
+            <div className="buttons">{windowsFirst ? buttons.reverse() : buttons}</div>
+            <p className="small">{guide.kicker}. Macs need Apple silicon and macOS 14 or later; PCs, Windows 10 or 11.</p>
           </div>
         </section>
+        {guide.sections.map((section) => <Part key={section.h2} section={section} />)}
+        <Section className="last" labelledBy="questions-title">
+          <Answers items={guide.faq}><p className="small"><a href={`${base}#install`}>How to install Murmur</a></p></Answers>
+        </Section>
       </main>
-
-      <SiteFooter actions={<>{mac}{win}</>} current={guide.path} />
+      <SiteFooter current={guide.path} />
     </>
   );
 }

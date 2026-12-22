@@ -1,15 +1,14 @@
 import { useEffect, useState } from "react";
-import { releaseList } from "./release";
-
-// The release the "New in" cards describe: its line ("1.7"), so a patch (1.7.1) doesn't make them say something
-// else. Change it with the cards.
-export const featured = "1.9";
+import { isOut, releaseList } from "./release";
 
 // The latest releases, newest first, for the "Recent releases" list: one line each, written for the site. A release
 // published since then shows up on its own (useRecentReleases reads GitHub when the page opens, and sums a missing one
 // up from its notes); a line here only words it better. The full notes live on GitHub
 // (scripts/release-notes/<version>.md in the app repo).
-export const recentReleases = [
+const lines = [
+  ["1.11.2", "23 Dec 2026", "Reminders and scheduled tasks. Answers left on your screen, side by side with what differs marked. An orb that shows every step in Live, a new Home, and four times the free Murmur Cloud."],
+  ["1.10.1", "18 Dec 2026", "Live mode on Murmur Cloud, and one free allowance for each computer."],
+  ["1.9.11", "16 Dec 2026", "Commands check their own work: screenshots saved as files with private details covered, files attached through a page’s own button, dialogs read before anything is chosen, and your own click takes back control. On Windows, Murmur now reads the screen and clicks."],
   ["1.9.0", "23 Nov 2026", "Tap to write: one tap of the key in a text box and Murmur writes the reply, never sending it. A tour of the app, and memory kept as a page for each person and project, shared with your AI apps. On the Mac."],
   ["1.8.1", "21 Nov 2026", "Fix grammar: an optional switch that corrects the grammar of what you dictate, and nothing else."],
   ["1.8.0", "19 Nov 2026", "Meeting notes: Murmur listens to your call, keeps notes and drafts answers you can read out, hidden from screen sharing. Sarvam for Indian languages, and commands that learn from their mistakes. On Mac and Windows."],
@@ -29,7 +28,10 @@ export const recentReleases = [
   ["1.3.0", "20 Oct 2026", "AI cleanup, a microphone picker, the Murmur button on screen, and answers with tables and checklists."],
 ];
 
-const written = new Map(recentReleases.map(([version, date, text]) => [version, { date, text }]));
+// Only what can be downloaded: a line written ahead of its release waits for it.
+export const recentReleases = lines.filter(([version]) => isOut(version));
+
+const written = new Map(lines.map(([version, date, text]) => [version, { date, text }]));
 
 // "7 Nov 2026", as the lines above are dated (in India's time, where the releases are made).
 const dated = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });

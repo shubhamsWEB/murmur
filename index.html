@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f1ebdd" />
+    <meta name="theme-color" content="#dfddd7" />
     <!--seo-->
     <title>Murmur</title>
     <!--/seo-->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Montagu+Slab:opsz,wght@16..144,200..700&family=Hedvig+Letters+Sans&family=Kalam:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Before the page is drawn: whether it moves with the scroll (src/motion.js). -->
+    <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("moving");</script>
   </head>
   <body>
     <div id="root"></div>
