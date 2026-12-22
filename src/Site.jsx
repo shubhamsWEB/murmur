@@ -2,8 +2,9 @@ import App from "./App";
 import Guide from "./Guide";
 import FilmPage from "./FilmPage";
 import { film } from "./launch";
-import { Hi } from "./Collage";
-import { SiteFooter, SiteHeader } from "./Parts";
+import { Go, SiteFooter, SiteHeader } from "./Parts";
+import { Out } from "./Icons";
+import { usePageMotion } from "./motion";
 import { guides } from "./guides";
 
 // Which page an address shows. Every one is pre-rendered at build time (scripts/prerender.mjs) and picked up by the
@@ -20,15 +21,17 @@ export function pathOf(pathname) {
 }
 
 function NotFound() {
-  const base = import.meta.env.BASE_URL;
+  usePageMotion();
   return (
     <>
       <SiteHeader />
-      <main id="main" className="guide">
-        <section className="guide-hero" aria-labelledby="missing-title">
-          <h1 id="missing-title">This page isn’t <Hi>here</Hi></h1>
-          <p className="hero-lede">The address may be mistyped, or the page may have moved. Everything about Murmur starts from the home page, and the guides are listed below.</p>
-          <div className="hero-actions"><a className="download" href={base}>Go to the home page</a></div>
+      <main id="main">
+        <section className="guide-top" aria-labelledby="missing-title">
+          <h1 id="missing-title">This page isn’t here</h1>
+          <div>
+            <p className="lede">The address may be mistyped, or the page may have moved. Everything about Murmur starts from the home page, and the guides are listed below.</p>
+            <div className="buttons"><Go href={import.meta.env.BASE_URL} icon={<Out />}>Go to the home page</Go></div>
+          </div>
         </section>
       </main>
       <SiteFooter current="" />

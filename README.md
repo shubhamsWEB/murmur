@@ -1,6 +1,6 @@
 # Murmur product website
 
-A standalone React/Vite site for Murmur, styled as a field guide (the name is a starling murmuration).
+A standalone React/Vite site for Murmur, drawn as speckled paper over a painted marsh (the name is a starling murmuration).
 
 ## Run locally
 
@@ -29,13 +29,13 @@ the screen, and takes over on the click.
 
 - **Streamed** (HLS, `public/media/film/master.m3u8`): 1080p, 720p, 480p and 360p, chosen for the connection and the
   player's size, or picked in the settings menu. Where streaming isn't possible, or the stream fails, the MP4 in
-  `public/media/murmur-launch.mp4` plays from the same point.
+  `public/media/murmur-film.mp4` plays from the same point.
 - **Chapters** on the timeline (`public/media/film/chapters.vtt`, written by hand), and a preview frame while
   scrubbing (`storyboard.jpg` and `storyboard.vtt`).
 - The film's captions are part of the picture, so the player has none of its own.
 
 For a new film, put its master MP4 through `scripts/film.sh` (it needs ffmpeg). Then write its chapters, and replace
-`murmur-launch.mp4` and `murmur-launch.jpg`.
+`murmur-film.mp4` and `murmur-film.jpg`.
 
 ## Search engines and AI assistants
 
@@ -67,22 +67,25 @@ Elsewhere, set `VITE_SITE_URL` to the site's address.
 
 ## How it's put together
 
-One theme, an explainer collage: newsprint paper, halftone cut-outs, torn scraps with tape, a yellow highlighter and
-pen marks that draw themselves in as you scroll.
+Speckled paper with ruled lines, line-drawn computers, and a painted marsh behind the paper. The specks are starlings:
+they gather into a voice, the voice into a sentence, and the paper tears open on a day at the marsh, from nine in the
+morning until night.
 
-- `src/App.jsx` lays out the home page's sections; `src/content.js` holds their words. `src/Site.jsx` picks the page
-  for an address; `src/Parts.jsx` holds what every page shares (the bar, the footer, the download buttons, headings).
-- `src/Collage.jsx` holds the collage pieces: `Cut` (a cut-out from `public/collage`), `Mark` (a pen mark), `Note`
-  (handwriting in the margin) and `Hi` (the highlighter).
-- `public/collage/*.webp` are halftone cut-outs made from photos with `scripts/halftone.py`
-  (`python3 scripts/halftone.py photo.png public/collage/name.webp 1d1a17 6`).
-- `src/motion.js` holds all scroll motion: smooth scrolling (Lenis), `data-reveal` for things that are stuck onto the
-  page once, and `data-scroll`, which gives an element `--p` (its progress through the screen) for CSS to animate
-  with. With reduced motion nothing moves.
-- `src/Flock.jsx` draws the hero: starlings that gather into a phrase, letter by letter, then scatter.
-- `src/Scenes.jsx` holds the small live scenes and the Mac/Windows shortcuts.
+- `src/App.jsx` lists the home page's sections, in order; `src/home/` holds them, and `src/content.js` their words.
+  `src/Site.jsx` picks the page for an address, `src/Guide.jsx` and `src/FilmPage.jsx` draw the others, and
+  `src/Parts.jsx` holds what every page shares.
+- `src/motion.js` holds all scroll motion. It writes a few numbers (`--page`, `--lift`, `--drawn`, `--grown`) for
+  `src/styles.css` to move things by. `index.html` puts `moving` on `<html>` before the page is drawn; without it
+  (less motion asked for, or no JavaScript) nothing is pinned and every scene is laid out in full.
+- `src/flocks.js` draws the starlings and the stars on canvases. `src/marsh.js` paints the marsh on the day's canvas:
+  as pictures of their own its layers needed more memory than Chrome gives a page, and blocks of them went missing.
+- `src/home/Orb.jsx` is the app's own Live orb: the same layers, colours, sizes and speeds as `LiveBar.swift` and
+  `TaskCursor.swift` in the app repo, where 1em is one of the app's points. Change it when the app's changes.
+- `src/schedule.js` reads "every weekday at 9:30, open my calendar" for the list visitors can try.
+- `public/art/` is the marsh in layers, at dawn, day and dusk, painted by `scripts/marsh.c`. It writes raw RGBA,
+  2400 by 1350, which is then saved as WebP.
 - `src/releases.js` is the "Recent releases" list. Add a line when you publish a release.
 - `src/release.js` holds the download links and fetches the latest release's version and size.
-- Type: Montagu Slab for headings and for what people say (light), Hedvig Letters Sans to read, Kalam for notes in
-  the margin (Google Fonts).
-- Colours: paper `#f1ebdd`, ink `#1d1a17`, highlighter `#ffe14d`, pen `#2b55c7`, and the brand coral `#ff6f61`.
+- `public/og.png` is the picture in link previews, 1200 by 630.
+- Type: Host Grotesk, served from `public/fonts` (SIL Open Font License, `OFL.txt` beside it).
+- Colours: paper `#dfddd7`, ink `#171614`, night `#15132a`, and the brand coral `#ff6f61`.
