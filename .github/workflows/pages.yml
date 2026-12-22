@@ -35,7 +35,7 @@ jobs:
           if [[ "${{ github.event_name }}" != "schedule" ]]; then echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           newest=$(gh api repos/shubhamsWEB/murmur-app/releases/latest --jq '.tag_name' | sed 's/^v//')
           site=$(gh api "repos/${{ github.repository }}/pages" --jq '.html_url' 2>/dev/null || true)
-          site=${site:-https://usemurmur.live/}
+          site=${site:-https://usemurmur.org/}
           live=$(curl -fsS "${site%/}/release.txt" 2>/dev/null | tr -d '[:space:]' || true)
           echo "newest release: ${newest:-?}, live site: ${live:-?}"
           if [[ -n "$newest" && "$newest" != "$live" ]]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi

@@ -5,7 +5,7 @@
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const site = (process.env.SITE_URL || "https://usemurmur.live").replace(/\/$/, "");
+const site = (process.env.SITE_URL || "https://usemurmur.org").replace(/\/$/, "").replace(/^http:/, "https:");
 const publicDir = fileURLToPath(new URL("../public/", import.meta.url));
 const key = readdirSync(publicDir).find((name) => /^[0-9a-f]{32}\.txt$/.test(name))?.replace(/\.txt$/, "");
 if (!key) throw new Error("No IndexNow key file (32 hex characters + .txt) in public/");
