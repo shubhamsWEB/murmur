@@ -11,11 +11,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "../dist");
 const server = join(here, "../dist-ssr/entry-server.js");
 
-// The site's full address: set by the GitHub Pages workflow, or by Vercel or Netlify; otherwise the real one.
+// The site's full address (always https: Pages says http until its certificate is ready): set by the GitHub Pages workflow, or by Vercel or Netlify; otherwise the real one.
 const site = (process.env.VITE_SITE_URL
   || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
   || process.env.URL
-  || "https://usemurmur.live").replace(/\/$/, "");
+  || "https://usemurmur.org").replace(/\/$/, "").replace(/^http:\/\/(?!localhost)/, "https://");
 
 const { routes, render, headFor, notFoundHead, llmsText, filmSitemapEntry } = await import(pathToFileURL(server).href);
 const template = readFileSync(join(dist, "index.html"), "utf8");

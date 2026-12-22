@@ -84,7 +84,7 @@ const website = (site) => ({
   "@id": `${site}/#website`,
   url: `${site}/`,
   name: "Murmur",
-  alternateName: ["Murmur voice assistant", "usemurmur.live"],
+  alternateName: ["Murmur voice assistant", "usemurmur.org", "usemurmur.live"],
   inLanguage: "en",
   publisher: { "@id": `${site}/#author` },
 });
@@ -241,7 +241,7 @@ export function llmsText(site) {
   const lines = [
     "# Murmur",
     "",
-    "> Murmur (usemurmur.live) is a free, open-source voice assistant for Mac and Windows. Hold a key and talk: it types what you say in any app (voice typing, dictation), cleans up dictation, answers questions about your screen, finds files by what's in them and carries out multi-step jobs across apps and the web. It takes AI meeting notes on Zoom, Teams and Meet calls with live answers you can read out, in a panel that is hidden from screen sharing, with no bot joining the call. On a Mac it keeps a private memory of your work. Its speech models run on your own computer.",
+    "> Murmur (usemurmur.org) is a free, open-source voice assistant for Mac and Windows. Hold a key and talk: it types what you say in any app (voice typing, dictation), cleans up dictation, answers questions about your screen, finds files by what's in them and carries out multi-step jobs across apps and the web. It takes AI meeting notes on Zoom, Teams and Meet calls with live answers you can read out, in a panel that is hidden from screen sharing, with no bot joining the call. On a Mac it keeps a private memory of your work. Its speech models run on your own computer.",
     "",
     "Not to be confused with other apps called Murmur: this one is by Shubham Agrawal (https://shubhamsweb.netlify.app/), source at https://github.com/shubhamsWEB/murmur-app. Murmur was accepted into the Sarvam Startup Program (https://www.sarvam.ai/startup-program) in December 2026.",
     "",

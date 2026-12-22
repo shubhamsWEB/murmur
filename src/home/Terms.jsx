@@ -133,8 +133,8 @@ export function Install({ mac, windows, macSize, windowsSize, onWindows }) {
       <div className="get-cards">
         {onWindows ? cards.reverse() : cards}
         <div className="get-line"><Terminal /><h3>One line</h3><p>Checks the download before it installs anything.</p>
-          <CopyLine command="curl -fsSL https://usemurmur.live/install.sh | sh" label="Copy for Mac" />
-          <CopyLine command="irm https://usemurmur.live/install.ps1 | iex" label="Copy for Windows" />
+          <CopyLine command="curl -fsSL https://usemurmur.org/install.sh | sh" label="Copy for Mac" />
+          <CopyLine command="irm https://usemurmur.org/install.ps1 | iex" label="Copy for Windows" />
         </div>
       </div>
     </Section>

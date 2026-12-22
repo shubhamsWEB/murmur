@@ -53,14 +53,18 @@ that's there. `npm run dev` still renders in the browser, without any of that.
   summary for AI assistants and coding agents) and `404.html` (not indexed).
 - **IndexNow**: after each deploy, `scripts/indexnow.mjs` asks Bing and the other IndexNow engines to crawl the
   pages again. The key is the file `public/<key>.txt`; it's public by design.
-- The site's address comes from `VITE_SITE_URL` (the Pages workflow sets it), otherwise https://usemurmur.live.
+- The site's address comes from `VITE_SITE_URL` (the Pages workflow sets it), otherwise https://usemurmur.org.
 
 ## Deploying
 
-**GitHub Pages** (live at https://usemurmur.live): every push to `main` builds and publishes
+**GitHub Pages** (live at https://usemurmur.org): every push to `main` builds and publishes
 the site through `.github/workflows/pages.yml`. One-time setup: repo **Settings → Pages → Build and deployment →
 Source: GitHub Actions**. The workflow sets the base path and the full address for link previews itself, and still
-works if you add a custom domain.
+works if you change the custom domain.
+
+**The old address**, usemurmur.live, sends every page to the same one here (a redirect rule in Cloudflare, where its DNS
+is). Keep that domain: old links and install commands use it, and `cloud.usemurmur.live` is Murmur Cloud's address in
+every copy of the app.
 
 Any other static host works too (Vercel, Netlify): build command `npm run build`, output directory `dist`.
 Elsewhere, set `VITE_SITE_URL` to the site's address.
