@@ -14,17 +14,19 @@ const film = {
   file: `${media}murmur-film.mp4`,
   poster: `${media}murmur-film.jpg`,
   chapters: `${media}film/chapters.vtt`,
+  captions: `${media}film/captions.vtt`,
   storyboard: `${media}film/storyboard.vtt`,
 };
 
 // Streaming needs Media Source Extensions (Safari on iPhone calls it ManagedMediaSource). Without them, the MP4.
 const canStream = () => typeof window !== "undefined" && Boolean(window.MediaSource || window.ManagedMediaSource);
 
-// The film's tracks: its chapters, and the storyboard the timeline previews come from. The captions are in the
-// picture itself.
+// The film's tracks: its captions (off until they're turned on in the player), its chapters, and the storyboard the
+// timeline previews come from.
 function Tracks() {
   return (
     <>
+      <track kind="captions" src={film.captions} srcLang="en" label="English" />
       <track kind="chapters" src={film.chapters} srcLang="en" label="Chapters" default />
       <track kind="metadata" label="thumbnails" src={film.storyboard} default />
     </>

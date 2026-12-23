@@ -16,8 +16,8 @@ export function FilmSection() {
   return (
     <Section id="film" name="The film" labelledBy="film-title">
       <div className="two low">
-        <h2 id="film-title">See it all<br />in {film.duration} seconds.</h2>
-        <p className="lede">Typing, replying, comparing, reminding, meeting and remembering. It’s {length.spoken} long, with sound, and <a href={sitePath(film.path)}>has its own page, with chapters</a>.</p>
+        <h2 id="film-title">A day with Murmur,<br />in {film.duration} seconds.</h2>
+        <p className="lede">Typing, tidying, comparing, taking notes and reminding, with a small coral bird. It’s {length.spoken} long, with sound, and <a href={sitePath(film.path)}>has its own page, with chapters</a>.</p>
       </div>
       <div data-grow><Film /></div>
     </Section>
