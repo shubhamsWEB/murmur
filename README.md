@@ -32,9 +32,9 @@ the screen, and takes over on the click.
   `public/media/murmur-film.mp4` plays from the same point.
 - **Chapters** on the timeline (`public/media/film/chapters.vtt`, written by hand), and a preview frame while
   scrubbing (`storyboard.jpg` and `storyboard.vtt`).
-- The film's captions are part of the picture, so the player has none of its own.
+- **Captions** (`public/media/film/captions.vtt`, written by hand), off until they're turned on in the player.
 
-For a new film, put its master MP4 through `scripts/film.sh` (it needs ffmpeg). Then write its chapters, and replace
+For a new film, put its master MP4 through `scripts/film.sh` (it needs ffmpeg). Then write its chapters and captions, and replace
 `murmur-film.mp4` and `murmur-film.jpg`.
 
 ## Search engines and AI assistants

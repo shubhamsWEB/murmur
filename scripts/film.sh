@@ -10,22 +10,24 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 MASTER="${1:?usage: scripts/film.sh <master.mp4>}"
+FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$MASTER")
+GOP=$(python3 -c "from fractions import Fraction as F; print(round(F('$FPS'.strip(',')) * 2))")   # two seconds of frames
 OUT=public/media/film
 DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$MASTER")
 mkdir -p "$OUT"
 rm -rf "$OUT"/1080p "$OUT"/720p "$OUT"/480p "$OUT"/360p "$OUT"/audio "$OUT"/master.m3u8
 
-# Text and drawings in the film stay sharp at these rates (it's mostly still frames); the caps keep phones on slow
+# The feathers, the wood and the words on the laptop stay sharp at these rates; the caps keep phones on slow
 # networks playing.
 ffmpeg -hide_banner -loglevel error -y -i "$MASTER" \
   -filter_complex "[0:v]split=4[a][b][c][d];[a]scale=1920:1080[v0];[b]scale=1280:720[v1];[c]scale=854:480[v2];[d]scale=640:360[v3]" \
   -map "[v0]" -map "[v1]" -map "[v2]" -map "[v3]" -map 0:a \
   -c:v libx264 -preset slow -profile:v high -pix_fmt yuv420p \
-  -crf:v:0 24 -maxrate:v:0 1700k -bufsize:v:0 3400k \
-  -crf:v:1 25 -maxrate:v:1 950k -bufsize:v:1 1900k \
-  -crf:v:2 26 -maxrate:v:2 560k -bufsize:v:2 1120k \
-  -crf:v:3 27 -maxrate:v:3 340k -bufsize:v:3 680k \
-  -g 60 -keyint_min 60 -sc_threshold 0 \
+  -crf:v:0 22 -maxrate:v:0 3800k -bufsize:v:0 7600k \
+  -crf:v:1 23 -maxrate:v:1 1900k -bufsize:v:1 3800k \
+  -crf:v:2 24 -maxrate:v:2 900k -bufsize:v:2 1800k \
+  -crf:v:3 25 -maxrate:v:3 480k -bufsize:v:3 960k \
+  -g "$GOP" -keyint_min "$GOP" -sc_threshold 0 \
   -c:a aac -b:a 128k -ac 2 -ar 48000 \
   -f hls -hls_time 4 -hls_playlist_type vod -hls_segment_type fmp4 -hls_flags independent_segments \
   -hls_fmp4_init_filename init.mp4 -hls_segment_filename "$OUT/%v/seg%02d.m4s" -master_pl_name master.m3u8 \
