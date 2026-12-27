@@ -248,7 +248,7 @@ export function llmsText(site) {
     "## Facts",
     "",
     "- Price: free. No account needed, no subscription, no word limit. Open source under the MIT licence.",
-    "- Murmur Cloud (optional): runs commands, Live mode and meeting notes on larger models, free up to a monthly allowance, with an email sign-in. It gets text, never pictures of the screen, and never Murmur's memory.",
+    "- Murmur Cloud (optional): runs commands, Live mode and meeting notes on larger models, free up to a monthly allowance, with an email sign-in. It gets the command and the screen text it needs; since 1.13, also a picture of a window that can't be read as text, unless the user keeps pictures on the Mac (Commands & AI, Screenshots go to). Never Murmur's memory.",
     `- Reminders and scheduled tasks (Mac, ${isOut("1.11") ? "since" : "coming in"} 1.11): "remind me in 20 minutes" or "every weekday at 9, open my dashboard", listed on the Scheduled page and kept on the Mac.`,
     "- Live mode (Mac): hands-free commands with an orb that shows listening, thinking, working, waiting, done or failed. Results are left on the screen: two things opened side by side, differences marked, and a small table.",
     "- Platforms: macOS 14 or later on Apple silicon (M1 or later); 64-bit Windows 10 and 11.",
