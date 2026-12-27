@@ -23,7 +23,7 @@ export const home = {
   title: "Murmur: free voice typing & AI meeting notes, Mac & Windows",
   description: "Free, open-source voice assistant for Mac and Windows: Murmur types what you say in any app, takes meeting notes with live answers, hidden from screen sharing.",
   shareTitle: "Murmur: say it, and it’s typed. Free, for Mac and Windows",
-  shareDescription: `A free, open-source voice assistant that types what you say, takes your meeting notes and does whole jobs across your apps. ${isOut("1.11") ? "New" : "Coming"} in 1.11: reminders, and jobs it does at the time you set.`,
+  shareDescription: `A free, open-source voice assistant that types what you say, takes your meeting notes and does whole jobs across your apps. ${isOut("1.13") ? "New in 1.13: it finds the right button when there are many, and does web jobs in the background." : "New in 1.11: reminders, and jobs it does at the time you set."}`,
   shareImageAlt: "“Say it, and it’s typed.” on speckled paper, torn open on a painted marsh at dawn, with Murmur’s coral bird.",
 };
 

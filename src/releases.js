@@ -6,7 +6,7 @@ import { isOut, releaseList } from "./release";
 // up from its notes); a line here only words it better. The full notes live on GitHub
 // (scripts/release-notes/<version>.md in the app repo).
 const lines = [
-  ["1.13.0", "28 Dec 2026", "Reads the screen as you do, so it presses the right button when there are many of the same name. Highlights that stay on what they point at, a mascot for Live, and early background tasks in Murmur’s own browser. On the Mac."],
+  ["1.13.0", "28 Dec 2026", "Reads the screen as you do, so it presses the right button when there are many of the same name. Highlights that stay on what they point at, a mascot for Live, and early background tasks in Murmur’s own browser, on the Mac. On Windows, the right button too."],
   ["1.11.2", "23 Dec 2026", "Reminders and scheduled tasks. Answers left on your screen, side by side with what differs marked. An orb that shows every step in Live, a new Home, and four times the free Murmur Cloud."],
   ["1.10.1", "18 Dec 2026", "Live mode on Murmur Cloud, and one free allowance for each computer."],
   ["1.9.11", "16 Dec 2026", "Commands check their own work: screenshots saved as files with private details covered, files attached through a page’s own button, dialogs read before anything is chosen, and your own click takes back control. On Windows, Murmur now reads the screen and clicks."],
