@@ -5,7 +5,7 @@ import { goTo, useBeat, useSeen } from "../motion";
 import { parse, starting, when } from "../schedule";
 import { acts, live, scheduleExamples } from "../content";
 import { Act, ActStack } from "./Acts";
-import Orb, { OrbCaption } from "./Orb";
+import Mascot, { Caption } from "./Mascot";
 
 // What Murmur does for you: the seven things the key does, reminders and schedules, answers left on the screen, and
 // Live mode.
@@ -135,7 +135,7 @@ export function Live() {
       <div className="two">
         <div>
           <h2 id="live-title">Keep talking while it works.</h2>
-          <p className="lede">Turn on Live and you don’t hold anything. Say one thing after another, change your mind halfway, and the orb at the top of your screen shows where Murmur is.</p>
+          <p className="lede">Turn on Live and you don’t hold anything. Say one thing after another, change your mind halfway, and the bird at the top of your screen shows where Murmur is.</p>
           <ul className="states" onMouseLeave={() => setHeld(false)}>
             {live.map((s, i) => (
               <li key={s.name} className={`${i === now ? "on " : ""}tone-${s.tone || "usual"}`}>
@@ -144,10 +144,10 @@ export function Live() {
             ))}
           </ul>
         </div>
-        <div className="desk" role="img" aria-label={`Murmur’s orb at the top of the screen. ${state.name}: ${state.ask || state.caption}`}>
+        <div className="desk" role="img" aria-label={`Murmur’s bird at the top of the screen. ${state.name}: ${state.ask || state.caption}`}>
           <img src={art("sky-dusk")} alt="" loading="lazy" decoding="async" />
-          <Orb key={state.name} look={state.look} tone={state.tone} />
-          <div className="desk-says"><OrbCaption state={state} /></div>
+          <Mascot look={state.look} tone={state.tone} />
+          <div className="desk-says"><Caption state={state} /></div>
           <div className="desk-app">
             <p className="browser-top"><i /><i /><i /><span>Sign-ups by week</span></p>
             <div className="bars"><i /><i /><i /><i className="hit"><em /></i><i /><i /></div>

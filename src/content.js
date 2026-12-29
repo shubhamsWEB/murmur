@@ -68,15 +68,15 @@ export const settingAsks = [
   { said: "Bolna band karo", id: "speak", to: "Off", reply: quiet, already },
 ];
 
-// Live mode, as the app shows it (home/Orb.jsx draws the orb): what the orb looks like, its caption, and what each
+// Live mode, as the app shows it (home/Mascot.jsx draws the starling): what the bird does, its caption, and what each
 // means. `ask` is the card that comes up when a task waits for you.
 export const live = [
-  { look: "listening", name: "Listening", text: "It ripples as you talk.", caption: "Compare these two flats", bars: true },
-  { look: "thinking", name: "Thinking", text: "A light runs round it while it works out the next step.", caption: "Thinking", dot: true },
-  { look: "working", name: "Working", text: "It fills with light and names each step.", caption: "Clicking “Compare”", dot: true },
-  { look: "resting", tone: "waiting", name: "Waiting for you", text: "Amber, with what to do and two buttons. It carries on after.", ask: "Sign in to the site, then I’ll carry on." },
-  { look: "resting", tone: "done", name: "Done", text: "Green, and the answer stays on your screen.", caption: "Opened both, side by side", dot: true },
-  { look: "resting", tone: "problem", name: "Didn’t work", text: "Red, with what happened. Say “continue” to try again.", label: "Didn’t work", caption: "The page didn’t load" },
+  { look: "listening", name: "Listening", text: "It leans in, with rings at its feet.", caption: "Compare these two flats", bars: true },
+  { look: "thinking", name: "Thinking", text: "It looks up at three dots while it works out the next step.", caption: "Thinking", dot: true },
+  { look: "working", name: "Working", text: "The light behind it pulses, and it names each step.", caption: "Clicking “Compare”", dot: true },
+  { look: "resting", tone: "waiting", name: "Waiting for you", text: "An amber light, with what to do and two buttons. It carries on after.", ask: "Sign in to the site, then I’ll carry on." },
+  { look: "resting", tone: "done", name: "Done", text: "It hops, with a green check mark, and the answer stays on your screen.", caption: "Opened both, side by side", dot: true },
+  { look: "resting", tone: "problem", name: "Didn’t work", text: "A red light, with what happened. Say “continue” to try again.", label: "Didn’t work", caption: "The page didn’t load" },
 ];
 
 // Meetings, step by step (home/Meetings.jsx shows each on the call), and what else they do.
@@ -200,7 +200,7 @@ export const questions = (macSize, windowsSize) => [
   ["Can I stop a command halfway?", "Yes. Press Esc, or choose Stop Command in the menu bar, and it stops after the step it’s on. If it had a task list, say “continue” later to pick it up."],
   ["Do reminders work when my Mac is asleep?", "They wait. When your Mac wakes, Murmur tells you what it missed and when it was due. Reminders and scheduled tasks are kept on your Mac, on the Scheduled page."],
   ...(isOut("1.14") ? [["Does Murmur talk back?", "Yes. It can read its answers to you, from start to finish. English is spoken by a voice inside the app, on your computer, so it’s free and works offline. Hindi and Hinglish use Sarvam’s voice with your own Sarvam key; without one, a Mac uses its built-in voice and Windows shows the answer on screen. On the Mac, choose Live, every command or never. On Windows, turn on Speak answers. Or say “don’t speak from now on”. Esc stops it."]] : []),
-  ["What is Live mode?", "Hands-free commands, on a Mac. Turn it on and say one thing after another without holding a key. An orb at the top of the screen shows what Murmur is doing, turns amber when it needs you, and answers open beside the thing you asked about. It works with your own key or Murmur Cloud."],
+  ["What is Live mode?", "Hands-free commands, on a Mac. Turn it on and say one thing after another without holding a key. A small bird at the top of the screen shows what Murmur is doing, with an amber light when it needs you, and answers open beside the thing you asked about. It works with your own key or Murmur Cloud."],
   ["Does Murmur Cloud see my screen?", "It gets the command and the text on screen that it needs. Since 1.13, when a command has to look at an app that can’t be read as text, a picture of that window goes too, and Murmur Cloud doesn’t keep it. The picture stays on your Mac when Murmur recognises a password manager, a banking or payment page, or a password, key or card number in it. No check is perfect. To keep every picture on your Mac, set Screenshots go to › On this Mac in Commands & AI."],
   ["Do I need an AI subscription?", "No. Dictation, file search and quick commands like “open Slack” or “volume 30” need nothing. For the rest, use Murmur Agent, which runs on your computer, or Murmur Cloud, free each month with an email sign-in, or your own Claude, OpenAI or Sarvam key."],
   ["What are Murmur Agent and Murmur Cleanup?", "Two small models trained for Murmur: one plans commands with Murmur’s tools, one tidies dictation. They download when you pick them in Settings, and they run on your computer. If you already use another local model, it stays until you switch."],

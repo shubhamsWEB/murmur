@@ -319,8 +319,8 @@ kbd { font: 500 14px/1 var(--sans); display: inline-grid; place-items: center; m
 .states .on button { color: #e4e0d8; }
 .desk { position: relative; height: 560px; border-radius: 20px; overflow: hidden; }
 .desk > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 40%; }
-.desk > .orb { position: absolute; left: 50%; top: 40px; font-size: 1.36px; margin-left: -42em; }
-.desk-says { position: absolute; z-index: 2; left: 0; right: 0; top: 170px; display: flex; justify-content: center; }
+.desk > .starling { position: absolute; left: 50%; top: 44px; font-size: 1.36px; margin-left: -42em; }
+.desk-says { position: absolute; z-index: 2; left: 0; right: 0; top: 186px; display: flex; justify-content: center; }
 .desk-app { position: absolute; left: 24px; bottom: 24px; width: 54%; border-radius: 12px; overflow: hidden; background: var(--white); color: var(--ink); }
 .bars { display: flex; align-items: flex-end; gap: 9px; height: 150px; padding: 20px 18px 16px; }
 .bars > i { position: relative; flex: 1; background: #cfccc4; border-radius: 3px 3px 0 0; height: 62%; }
@@ -338,38 +338,20 @@ kbd { font: 500 14px/1 var(--sans); display: inline-grid; place-items: center; m
 .desk-answer::before { content: ""; position: absolute; right: 100%; top: 50%; width: calc(55.7% - 42px); height: 2px; margin-top: -1px; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 138, 122, 0.95), rgba(255, 138, 122, 0.35)); }
 .desk-answer { position: absolute; right: 20px; bottom: 24px; width: 44%; padding: 12px 16px; border-radius: 16px; font-size: 15px; line-height: 1.4; color: #fbf4ee; background: rgba(26, 20, 26, 0.8); border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(18px); box-shadow: 0 12px 22px rgba(0, 0, 0, 0.45); }
 
-/* The orb, layer by layer as the app draws it: 1em is one of its points, so font-size sets its scale. */
-.orb:not([class*="tone-"]) { --tone: #ff6f61; --tone-light: #ffe0c8; }
-.orb { position: relative; width: 84em; height: 84em; }
-.orb > span { position: absolute; inset: 0; border-radius: 50%; }
-.orb-bloom { inset: -34em !important; background: radial-gradient(circle, color-mix(in srgb, var(--tone) 60%, transparent), color-mix(in srgb, var(--tone-light) 20%, transparent) 38em, transparent 76em); filter: blur(6em); opacity: 0; transition: opacity 0.5s; }
-.is-listening .orb-bloom { opacity: 0.6; animation: breathe 1.8s ease-in-out infinite; }
-.is-thinking .orb-bloom { opacity: 0.45; }
-.is-working .orb-bloom { opacity: 0.85; animation: glow 1.61s ease-in-out infinite; }
-.orb[class*="tone-"] .orb-bloom { opacity: 0.5; }
+/* The starling: 1em is one of the app's points, so font-size sets its scale. Its frames stand over the middle of an
+   84-point circle, with the state's light behind. */
+.starling:not([class*="tone-"]) { --tone: #ff6f61; --tone-light: #ffe0c8; }
+.starling { position: relative; width: 84em; height: 84em; }
+.starling canvas { position: absolute; left: -17em; top: -23em; width: 118em; height: 130em; filter: drop-shadow(0 3em 5em rgba(0, 0, 0, 0.3)); }
+.starling-light { position: absolute; inset: -34em; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--tone) 60%, transparent), color-mix(in srgb, var(--tone-light) 20%, transparent) 38em, transparent 76em); filter: blur(6em); opacity: 0; transition: opacity 0.5s; }
+.is-listening .starling-light { opacity: 0.6; animation: breathe 1.8s ease-in-out infinite; }
+.is-thinking .starling-light { opacity: 0.45; }
+.is-working .starling-light { opacity: 0.85; animation: glow 1.61s ease-in-out infinite; }
+.starling[class*="tone-"] .starling-light { opacity: 0.5; }
+.starling-mark { position: absolute; right: -2em; bottom: -2em; width: 26em; height: 26em; border-radius: 50%; display: grid; place-items: center; background: var(--tone); border: 1.5em solid #fff; color: #fff; }
+.starling-mark svg { width: 15em; height: 15em; }
 @keyframes breathe { 0%, 100% { transform: scale(0.99); } 50% { transform: scale(1.11); } }
 @keyframes glow { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
-.orb-ripple { border: 1.5em solid rgba(255, 138, 122, 0.8); animation: ripple 1.9s linear infinite; }
-.orb-ripple.later { animation-delay: -0.95s; }
-@keyframes ripple { from { transform: scale(1); opacity: 0.85; } to { transform: scale(1.7); opacity: 0; } }
-.orb-pulse { border: 3em solid #ff6f61; animation: pulse 2.4s linear infinite; }
-.orb-pulse.later { animation-delay: -1.2s; }
-@keyframes pulse { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.46); opacity: 0; } }
-.orb-ring { --track: rgba(255, 111, 97, 0.12); background: conic-gradient(from 90deg, var(--track), var(--track) 40%, #ff6f61 70%, #ffe0c8 84%, var(--track)); -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 3.2em), #000 calc(100% - 2.8em)); mask: radial-gradient(circle closest-side, transparent calc(100% - 3.2em), #000 calc(100% - 2.8em)); opacity: 0.45; }
-.is-listening .orb-ring { opacity: 0.95; }
-.is-thinking .orb-ring { opacity: 0.6; }
-.is-working .orb-ring { opacity: 1; animation: turn 2.79s linear infinite; }
-.orb[class*="tone-"] .orb-ring { background: var(--tone); opacity: 1; }
-.orb-comet { inset: -7em !important; background: conic-gradient(from 90deg, rgba(255, 111, 97, 0), #fbf4ee 28%, transparent 28.2%); -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 4.2em), #000 calc(100% - 3.8em)); mask: radial-gradient(circle closest-side, transparent calc(100% - 4.2em), #000 calc(100% - 3.8em)); animation: turn 1.2s linear infinite; }
-@keyframes turn { to { transform: rotate(360deg); } }
-.orb-glass { inset: 4em !important; overflow: hidden; background: radial-gradient(circle 62em at 34% 26%, #43393e, #1e1719 50%, #0c090a); box-shadow: 0 10em 14em rgba(0, 0, 0, 0.5); }
-.orb-glass::before { content: ""; position: absolute; z-index: 1; inset: 0; background: radial-gradient(18em 10.5em at calc(50% - 8em) calc(50% - 24em), rgba(255, 255, 255, 0.26), transparent), linear-gradient(transparent 50%, rgba(0, 0, 0, 0.55)); }
-.orb-glass::after { content: ""; position: absolute; z-index: 3; inset: 0; border-radius: 50%; border: 1px solid transparent; background: linear-gradient(rgba(255, 255, 255, 0.22), transparent 50%) border-box; -webkit-mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); }
-.orb-aura { position: absolute; inset: -6em; border-radius: 50%; background: conic-gradient(from 90deg, rgba(255, 111, 97, 0), rgba(255, 111, 97, 0.75) 25%, rgba(255, 224, 200, 0.6) 50%, rgba(226, 85, 74, 0.7) 75%, rgba(255, 111, 97, 0)); filter: blur(9em); opacity: 0; transition: opacity 0.5s; }
-.is-working .orb-aura { opacity: 0.85; animation: turn 5s linear infinite; }
-.orb-bird { position: absolute; z-index: 2; left: 14em; top: 22em; width: 48em; height: 32em; filter: drop-shadow(0 0 6em rgba(255, 111, 97, 0.55)); }
-.orb-mark { inset: auto -2em -2em auto !important; width: 26em; height: 26em; display: grid; place-items: center; background: var(--tone); border: 1.5em solid #fff; color: #fff; }
-.orb-mark svg { width: 15em; height: 15em; }
 .orb-caption { display: flex; align-items: center; gap: 9px; max-width: calc(100% - 40px); padding: 8px 16px 8px 14px; border-radius: 99px; font-size: 15px; line-height: 1.25; color: #fbf4ee; background: rgba(24, 18, 28, 0.62); border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(18px); box-shadow: 0 12px 15px rgba(0, 0, 0, 0.3); }
 .orb-caption b { font-size: 12px; font-weight: 600; color: #ff6f61; }
 .orb-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tone); flex: none; }
@@ -443,6 +425,7 @@ kbd { font: 500 14px/1 var(--sans); display: inline-grid; place-items: center; m
 .film-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: var(--ink); color: var(--white); }
 .film-icon svg { width: 18px; height: 18px; fill: currentColor; }
 .film-spinner { width: 18px; height: 18px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: turn 0.8s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
 .film-player { width: 100%; height: 100%; --media-accent-color: var(--coral); --media-accent-text-color: var(--ink); --media-font-family: var(--sans); --media-border-radius: 0; --media-border-color: transparent; --media-object-fit: cover; }
 
 /* Price. */
