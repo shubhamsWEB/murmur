@@ -6,6 +6,7 @@ import { usePageMotion } from "./motion";
 import Flight from "./home/Flight";
 import Day from "./home/Day";
 import { Live, OnScreen, Schedules, Seven } from "./home/Doing";
+import Speaking from "./home/Speaking";
 import { Languages, Meetings, Memory } from "./home/Knowing";
 import { Details, FilmSection, Install, OpenSource, Price, Privacy, Questions } from "./home/Terms";
 
@@ -31,6 +32,7 @@ export default function App() {
           <Seven act={act} />
           <Schedules />
           <OnScreen />
+          <Speaking />
           <Live />
           <Meetings />
           <Memory />

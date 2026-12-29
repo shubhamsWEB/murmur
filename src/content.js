@@ -1,3 +1,5 @@
+import { isOut } from "./release";
+
 // The page's words, kept apart from its layout. Every example uses made-up names.
 
 // The bar's links on the home page.
@@ -38,15 +40,43 @@ export const day = [
 
 export const scheduleExamples = ["Remind me in 20 minutes to leave for the station", "Every weekday at 9:30, open my calendar", "Tomorrow at 8 am, summarise my unread emails", "Every hour, remind me to stretch"];
 
-// Live mode, as the app shows it (home/Orb.jsx draws the orb): what the orb looks like, its caption, and what each
+// Murmur's voice (home/Speaking.jsx): what was asked, whose voice, how long the recording is (public/media/voice, in
+// seconds), its words with the second each starts, and how loud it is over 72 equal moments, 0 to 9. The English ones
+// were made by the app's own voice engine (murmur-engine voice-service), the Hinglish one by Sarvam's Bulbul v3, which
+// the app uses for it. The first is the answer to the two flats above it on the page.
+export const spoken = [
+  { id: "flats", asked: "Which flat should I take?", voice: "Murmur’s own voice", lang: "en", length: 8.12,
+    words: [["HSR", 0.1], ["saves", 0.67], ["₹3,500", 1.09], ["a", 2.77], ["month.", 2.82], ["Koramangala", 4.18], ["saves", 4.86], ["you", 5.32], ["about", 5.4], ["17", 5.67], ["minutes", 6.14], ["on", 6.6], ["foot", 6.72], ["each", 6.97], ["way.", 7.19]],
+    loud: [8,6,5,9,8,8,4,6,4,2,4,7,9,8,5,4,8,7,5,6,6,4,2,5,6,4,3,1,0,0,0,0,0,0,0,0,0,8,8,8,8,6,4,3,5,4,3,5,8,8,3,7,5,4,5,5,4,2,5,4,5,4,3,3,5,2,0,0,0,0,0,0] },
+  { id: "promises", asked: "What did I promise this week?", voice: "Murmur’s own voice", lang: "en", length: 7.78,
+    words: [["You", 0.09], ["promised", 0.18], ["three", 0.66], ["things.", 0.86], ["The", 1.69], ["Q3", 1.76], ["deck", 2.27], ["for", 2.49], ["Priya", 2.61], ["by", 2.97], ["Friday,", 3.13], ["Arjun’s", 3.98], ["pull", 4.34], ["request,", 4.58], ["and", 5.57], ["a", 5.66], ["call", 5.72], ["back", 6.02], ["to", 6.31], ["the", 6.42], ["accountant.", 6.54]],
+    loud: [3,6,6,8,9,6,4,6,6,4,2,4,2,0,0,7,7,6,6,4,6,9,9,6,5,5,9,9,8,1,9,6,6,3,0,0,4,9,6,6,3,6,5,5,8,9,4,4,1,0,0,9,7,3,8,9,9,9,4,5,6,3,5,3,3,3,1,0,0,0,0,0] },
+  { id: "hinglish", asked: "Kal meeting kitne baje hai?", voice: "Sarvam’s voice", lang: "hi-Latn", length: 5.1,
+    words: [["Kal", 0.24], ["subah", 0.44], ["saade", 0.78], ["das", 1.11], ["baje", 1.38], ["Priya", 1.73], ["ke", 2.04], ["saath.", 2.17], ["Zoom", 3.06], ["ka", 3.39], ["link", 3.54], ["calendar", 3.82], ["mein", 4.27], ["hai.", 4.42]],
+    loud: [0,0,0,9,9,4,4,6,5,9,7,3,9,8,5,4,9,9,3,2,6,5,6,4,2,5,9,9,1,6,4,3,9,7,1,0,0,0,0,0,0,0,0,4,5,6,4,3,9,8,7,7,4,1,9,8,6,6,6,5,4,7,3,4,3,1,0,0,0,0,0,0] },
+];
+
+// Settings by asking: the example's rows, and what can be said, with Murmur's own replies (the app's OwnSettings.swift).
+export const settingRows = [["speak", "Speak answers", "On"], ["pace", "Speaking pace", "Normal"], ["grammar", "Fix grammar", "Off"]];
+const quiet = "Okay, I’ll stay quiet. My answers show on screen. Say “start speaking” to hear me again.";
+const already = "I’m already quiet. My answers show on screen. Say “start speaking” to hear me again.";
+export const settingAsks = [
+  { said: "Don’t speak from now on", id: "speak", to: "Off", reply: quiet, already },
+  { said: "Start speaking", id: "speak", to: "On", reply: "Okay, I’ll read my answers out to you.", already: "I already read my answers out to you." },
+  { said: "Talk slower", id: "pace", to: "Slower", reply: "Okay, I’ll talk slower." },
+  { said: "Turn on grammar fixing", id: "grammar", to: "On", reply: "Fix grammar is on now.", already: "Fix grammar is already on." },
+  { said: "Bolna band karo", id: "speak", to: "Off", reply: quiet, already },
+];
+
+// Live mode, as the app shows it (home/Mascot.jsx draws the starling): what the bird does, its caption, and what each
 // means. `ask` is the card that comes up when a task waits for you.
 export const live = [
-  { look: "listening", name: "Listening", text: "It ripples as you talk.", caption: "Compare these two flats", bars: true },
-  { look: "thinking", name: "Thinking", text: "A light runs round it while it works out the next step.", caption: "Thinking", dot: true },
-  { look: "working", name: "Working", text: "It fills with light and names each step.", caption: "Clicking “Compare”", dot: true },
-  { look: "resting", tone: "waiting", name: "Waiting for you", text: "Amber, with what to do and two buttons. It carries on after.", ask: "Sign in to the site, then I’ll carry on." },
-  { look: "resting", tone: "done", name: "Done", text: "Green, and the answer stays on your screen.", caption: "Opened both, side by side", dot: true },
-  { look: "resting", tone: "problem", name: "Didn’t work", text: "Red, with what happened. Say “continue” to try again.", label: "Didn’t work", caption: "The page didn’t load" },
+  { look: "listening", name: "Listening", text: "It leans in, with rings at its feet.", caption: "Compare these two flats", bars: true },
+  { look: "thinking", name: "Thinking", text: "It looks up at three dots while it works out the next step.", caption: "Thinking", dot: true },
+  { look: "working", name: "Working", text: "The light behind it pulses, and it names each step.", caption: "Clicking “Compare”", dot: true },
+  { look: "resting", tone: "waiting", name: "Waiting for you", text: "An amber light, with what to do and two buttons. It carries on after.", ask: "Sign in to the site, then I’ll carry on." },
+  { look: "resting", tone: "done", name: "Done", text: "It hops, with a green check mark, and the answer stays on your screen.", caption: "Opened both, side by side", dot: true },
+  { look: "resting", tone: "problem", name: "Didn’t work", text: "A red light, with what happened. Say “continue” to try again.", label: "Didn’t work", caption: "The page didn’t load" },
 ];
 
 // Meetings, step by step (home/Meetings.jsx shows each on the call), and what else they do.
@@ -99,6 +129,7 @@ export const privacyLedger = [
     "A picture of a window that can’t be read as text, with Murmur Cloud, unless you keep pictures on your Mac",
     "Your audio, if you pick an online speech model",
     "What was said in a meeting, if a cloud AI writes the notes",
+    "A Hindi or Hinglish answer’s text, if Sarvam reads it out with your key",
     "Memory, only with your own key and only if you turn that on",
   ]],
 ];
@@ -122,6 +153,7 @@ export const models = [
   ["Memory", "Qwen3 4B, built in", "Turns what you work on into memories, threads and plans. 2.5 GB, run by Murmur itself, no Ollama. Or your own Claude or OpenAI key, if you choose."],
   ["Commands", "Murmur Agent", "Qwen3.5 4B, trained on Murmur’s own tools. 2.8 GB, run by Murmur itself. Or Murmur Cloud, or your own Claude, OpenAI or Sarvam key."],
   ["AI cleanup", "Murmur Cleanup", "Qwen3.5 0.8B, trained to tidy dictation without rewording it. 0.5 GB."],
+  ["Speaking", "SVARANVA-1", "The English voice Murmur reads answers in. 4.7 MB, inside the app."],
   ["Screen vision", "Qwen3-VL 4B Instruct", "Looks at what only a picture shows. 3.3 GB, through Ollama."],
 ];
 
@@ -144,6 +176,8 @@ export const parity = [
   ["Murmur’s own models", true, "Murmur Cleanup"],
   ["Reminders and scheduled tasks", true, false],
   ["Live mode", true, false],
+  ["Answers read out loud", true, "English, and Hindi with a Sarvam key"],
+  ["Change settings by asking", true, "14 of them"],
   ["Meetings translated, and your voice in their language", true, false],
   ["A tour of the app", true, true],
   ["Updates itself", true, true],
@@ -165,7 +199,8 @@ export const questions = (macSize, windowsSize) => [
   ["How does it tell a command from dictation?", "Typing is the default. Clear commands like “open Slack” or “PDF kholo” run at once. To decide yourself, hold ⇧ with fn to only type, or ⌃ with fn to make it a command."],
   ["Can I stop a command halfway?", "Yes. Press Esc, or choose Stop Command in the menu bar, and it stops after the step it’s on. If it had a task list, say “continue” later to pick it up."],
   ["Do reminders work when my Mac is asleep?", "They wait. When your Mac wakes, Murmur tells you what it missed and when it was due. Reminders and scheduled tasks are kept on your Mac, on the Scheduled page."],
-  ["What is Live mode?", "Hands-free commands, on a Mac. Turn it on and say one thing after another without holding a key. An orb at the top of the screen shows what Murmur is doing, turns amber when it needs you, and answers open beside the thing you asked about. It works with your own key or Murmur Cloud."],
+  ...(isOut("1.14") ? [["Does Murmur talk back?", "Yes. It can read its answers to you, from start to finish. English is spoken by a voice inside the app, on your computer, so it’s free and works offline. Hindi and Hinglish use Sarvam’s voice with your own Sarvam key; without one, a Mac uses its built-in voice and Windows shows the answer on screen. On the Mac, choose Live, every command or never. On Windows, turn on Speak answers. Or say “don’t speak from now on”. Esc stops it."]] : []),
+  ["What is Live mode?", "Hands-free commands, on a Mac. Turn it on and say one thing after another without holding a key. A small bird at the top of the screen shows what Murmur is doing, with an amber light when it needs you, and answers open beside the thing you asked about. It works with your own key or Murmur Cloud."],
   ["Does Murmur Cloud see my screen?", "It gets the command and the text on screen that it needs. Since 1.13, when a command has to look at an app that can’t be read as text, a picture of that window goes too, and Murmur Cloud doesn’t keep it. The picture stays on your Mac when Murmur recognises a password manager, a banking or payment page, or a password, key or card number in it. No check is perfect. To keep every picture on your Mac, set Screenshots go to › On this Mac in Commands & AI."],
   ["Do I need an AI subscription?", "No. Dictation, file search and quick commands like “open Slack” or “volume 30” need nothing. For the rest, use Murmur Agent, which runs on your computer, or Murmur Cloud, free each month with an email sign-in, or your own Claude, OpenAI or Sarvam key."],
   ["What are Murmur Agent and Murmur Cleanup?", "Two small models trained for Murmur: one plans commands with Murmur’s tools, one tidies dictation. They download when you pick them in Settings, and they run on your computer. If you already use another local model, it stays until you switch."],
