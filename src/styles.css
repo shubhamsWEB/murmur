@@ -278,6 +278,30 @@ kbd { font: 500 14px/1 var(--sans); display: inline-grid; place-items: center; m
 .sum .figures tbody th { color: #c9c5bd; }
 .sum .figures b { color: var(--coral); }
 
+/* Murmur's voice: the recordings as specks, and settings changed by asking. */
+.aloud { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: clamp(28px, 5vw, 80px); align-items: center; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+.aloud-list li + li { border-top: 1px dotted rgba(23, 22, 20, 0.4); }
+.aloud-list button { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: center; width: 100%; padding: 20px 0; font-size: 18px; line-height: 1.25; color: var(--ink-2); }
+.aloud-list i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--ink); color: var(--ink); transition: background 0.2s, border-color 0.2s; }
+.aloud-list svg { width: 17px; height: 17px; }
+.aloud-list .on button { color: var(--ink); font-weight: 500; }
+.aloud-list .on i, .aloud-list button:hover i { background: var(--coral); border-color: var(--coral); }
+.aloud-list small { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; color: var(--ink-3); }
+.aloud-says { padding: 34px 0 30px; }
+.specks { position: relative; cursor: pointer; fill: #8d8a83; }
+.specks svg { width: 100%; height: auto; }
+.specks-said { position: absolute; inset: 0; fill: var(--coral); clip-path: inset(0 calc(100% - var(--said, 0%)) 0 0); }
+.aloud-says > p:not(.small) { margin-top: 26px; min-height: 2.5em; font-size: clamp(21px, 2vw, 29px); line-height: 1.25; letter-spacing: -0.018em; color: var(--ink-3); text-wrap: pretty; }
+.aloud-says .heard-word { color: var(--ink); }
+.aloud-note { margin-top: 18px; max-width: 58em; }
+.by-saying { margin-top: clamp(64px, 8vw, 112px); }
+.by-saying h3 { font-size: clamp(25px, 2.3vw, 34px); letter-spacing: -0.025em; }
+.by-saying h3 + p { margin-top: 12px; max-width: 33em; color: var(--ink-2); }
+.by-saying .plan li { grid-template-columns: minmax(0, 1fr) auto; }
+.by-saying .plan li > * { grid-area: auto; order: 0; }
+.set-to { font-size: 15px; font-weight: 500; color: var(--coral-text); }
+.set-to.off { color: var(--ink-3); }
+
 /* Live mode. */
 .live { background: var(--ink); color: var(--white); }
 .live::before { display: none; }
@@ -551,6 +575,8 @@ kbd { font: 500 14px/1 var(--sans); display: inline-grid; place-items: center; m
   .foot-in { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 860px) {
+  .aloud { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .aloud-says { border-top: 1px solid var(--rule); padding: 26px 0; }
   :root { --in: 0px; }
   .side { display: none; }
   .two, .answers, .card, .guide-top, .part { grid-template-columns: minmax(0, 1fr); }
