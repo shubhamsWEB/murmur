@@ -10,7 +10,7 @@ import { repoStats, sinceText } from "../repo";
 import { models, parity, privacyLedger, questions, receipt, shortcuts } from "../content";
 
 // The rest of what someone wants to know before they get it: the film, the price, privacy, the details, the source,
-// how to install it, and questions.
+// how to install it, and every question.
 
 export function FilmSection() {
   return (

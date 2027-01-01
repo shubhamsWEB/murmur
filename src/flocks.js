@@ -1,5 +1,5 @@
-// The starlings, drawn on canvas: the specks on the hero's paper that rise as a flock, take the shape of a voice and
-// land as a typed line; the flock over the marsh; and the one in the footer that settles into stars. Everything here
+// The starlings, drawn on canvas: the specks on the paper that rise as a flock, take the shape of a voice and land as a
+// typed line; and the ones in the footer that settle into stars. Everything here
 // only draws a moment (`progress`, 0 to 1, and `time`, in seconds); motion.js says when.
 
 export const clamp = (x, low = 0, high = 1) => Math.min(high, Math.max(low, x));
@@ -42,7 +42,7 @@ function dot(ctx, x, y, r) {
 }
 
 /** Sizes a canvas to its box, sharp on dense screens: [context, width, height]. */
-function fit(canvas) {
+export function fit(canvas) {
   const { width, height } = canvas.getBoundingClientRect();
   const density = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = width * density;
@@ -192,28 +192,6 @@ export function voiceFlock(canvas, box) {
   return { size, draw };
 }
 
-/** The flock over the marsh, crossing it as the day goes by. */
-export function skyFlock(canvas, marsh) {
-  const flock = birds(520, 9);
-  let ctx, width, height;
-  const size = () => { [ctx, width, height] = fit(canvas); };
-  function draw(progress, time, moving) {
-    ctx.clearRect(0, 0, width, height);
-    if (moving) marsh.behind(ctx, width, height, progress);
-    const near = 0.7 + progress * 0.7;
-    const cx = width * (0.72 - 0.46 * progress + 0.05 * Math.sin(time * 0.15));
-    const cy = height * (0.17 + 0.035 * Math.sin(time * 0.21));
-    ctx.fillStyle = progress > 0.72 ? "rgba(24, 14, 40, 0.88)" : "rgba(24, 26, 52, 0.8)";
-    for (const b of width < 700 ? flock.slice(0, 260) : flock) {
-      const [x, y] = wheel(b, time * 0.9 + 20, cx, cy, Math.min(width * 0.13, 190) * near, height * 0.06 * near);
-      dot(ctx, x, y, 0.8 + b.size * 1.2);
-    }
-    if (moving) marsh.before(ctx, width, height, progress);
-  }
-  size();
-  return { size, draw };
-}
-
 /** The footer's flock, which settles into stars. */
 export function starFlock(canvas) {
   const flock = birds(420, 13);
@@ -229,6 +207,35 @@ export function starFlock(canvas) {
       ctx.fillStyle = `rgba(255, 250, 240, ${mix(0.95, 0.35 + 0.6 * b.size, still) * twinkle})`;
       dot(ctx, mix(fx, b.x * width, still), mix(fy, b.y ** 1.3 * height * 0.56, still), 0.7 + b.size * 1.1);
     }
+  }
+  size();
+  return { size, draw };
+}
+
+// The flock over the marsh at dusk. Each bird has its place along the ribbon they fly in, across it, and its own small
+// differences, the same on every visit.
+export function duskFlock(canvas) {
+  const flock = birds(200, 41).map((b, i) => ({ u: b.x, v: b.y * 2 - 1, n: b.u, z: ((i * 0.618) % 1) * 2 - 1, k: 0.6 + b.size * 0.8 }));
+  let ctx, width, height;
+  const size = () => { [ctx, width, height] = fit(canvas); };
+  function draw(time) {
+    const scale = Math.min(1.25, Math.max(0.62, width / 1440)), long = 760 * scale, deep = 92 * scale;
+    const cx = width * (width < 700 ? 0.6 : 0.68), cy = height * (width < 700 ? 0.6 : 0.34);
+    ctx.clearRect(0, 0, width, height);
+    ctx.beginPath();
+    for (const b of flock) {
+      const u = (b.u + time * 0.014 * b.k) % 1, turn = time * 0.42 + u * 5.4;
+      const across = (b.v * Math.cos(turn) + b.z * 0.55 * Math.sin(turn)) * deep * Math.sin(Math.PI * u) ** 0.72;
+      const x = cx + (u - 0.5) * long + 20 * Math.sin(time * 0.8 + b.n * 9), y = cy + 52 * scale * Math.sin(u * 6.6 + time * 0.5) + across;
+      const s = (2.4 + 3 * b.n) * Math.max(0.8, scale), flap = (0.25 + 0.55 * Math.sin(time * 7.5 + b.n * 60)) * s;
+      ctx.moveTo(x - s * 1.6, y - flap);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + s * 1.6, y - flap * 0.85);
+    }
+    ctx.lineWidth = 1.9;
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.strokeStyle = "#1d1430";
+    ctx.stroke();
   }
   size();
   return { size, draw };

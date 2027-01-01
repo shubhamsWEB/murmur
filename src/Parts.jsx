@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Bird } from "./Bird";
 import { Down, Out, Star } from "./Icons";
-import { isOut, onWindows } from "./release";
+import { isOut, onPhone, onWindows } from "./release";
 import { count, useStars } from "./repo";
-import { links } from "./content";
+import { github, links } from "./content";
 import { guides } from "./guides";
 
 // The pieces every page shares: the bar at the top, the footer, the buttons, the torn paper and the marsh.
 
-export const github = "https://github.com/shubhamsWEB/murmur-app";
+export { github };
 // The startup programme Murmur was accepted into (December 2026), named in the footer.
 export const sarvamProgram = "https://www.sarvam.ai/startup-program";
+/** The page with all of it in words (Features.jsx). */
+export const features = "/features/";
 const base = import.meta.env.BASE_URL;
 // An address on this site, from a path like "/voice-typing-mac/".
 export const sitePath = (path) => `${base}${path.replace(/^\//, "")}`;
@@ -31,6 +33,31 @@ export function useOnWindows() {
   const [windows, setWindows] = useState(false);
   useEffect(() => { setWindows(onWindows()); }, []);
   return windows;
+}
+
+/** Sends this page to the visitor's own computer: whatever their phone shares with, or a mail to themselves. */
+function SendIt({ light }) {
+  const address = "https://usemurmur.org/";
+  const share = (event) => {
+    if (!navigator.share) return;
+    event.preventDefault();
+    navigator.share({ title: "Murmur for Mac and Windows", url: address }).catch(() => {});
+  };
+  return <Go href={`mailto:?subject=${encodeURIComponent("Murmur, to try on my computer")}&body=${encodeURIComponent(address)}`} light={light} icon={<Out />} onClick={share}>Send it to your computer</Go>;
+}
+
+/** Getting Murmur: the download for the computer you're on, and the other one beside it. A phone can't run it, so there
+ * it offers to send the page to your computer. */
+export function GetIt({ mac, windows, onWindows: first, light }) {
+  const [phone, setPhone] = useState(false);
+  useEffect(() => { setPhone(onPhone()); }, []);
+  if (phone) return <SendIt light={light} />;
+  return (
+    <>
+      <DownloadButton os={first ? "windows" : "mac"} href={first ? windows : mac} light={light} />
+      <a className="quiet" href={first ? mac : windows} download>{first ? "Or for Mac" : "Or for Windows"}</a>
+    </>
+  );
 }
 
 /** The version something came with, where it's shown: "New in 1.11", or "Coming in 1.11" until that's out. */
@@ -99,36 +126,30 @@ function edge(seed, up) {
 export function Torn({ seed, up = false, className = "torn" }) {
   const [fibre, paper] = edge(seed, up);
   return (
-    <svg className={className} viewBox="0 0 1440 54" preserveAspectRatio="none" aria-hidden="true">
+    <svg className={`${className}${up ? " up" : ""}`} viewBox="0 0 1440 54" preserveAspectRatio="none" aria-hidden="true">
       <path d={fibre} fill="#f7f5f0" /><path d={paper} fill="#dfddd7" />
     </svg>
   );
 }
 
-/** One of the marsh's painted layers (public/art, drawn by scripts/marsh.c). */
-export const Layer = ({ name, kind }) => <img className={kind} data-layer={name} src={art(name)} alt="" loading="lazy" decoding="async" />;
+/** The marsh, or one layer of it (public/art, painted by scripts/marsh.c). Its size keeps its place until it's there:
+ * without one a browser may take it to be out of sight, and never fetch it. */
+const sizes = { far: [2400, 666], near: [2400, 635], reeds: [2000, 605], sky: [2400, 1350] };
+export const Painted = ({ name, kind }) => <img className={kind} src={art(name)} width={sizes[kind][0]} height={sizes[kind][1]} alt="" loading="lazy" decoding="async" />;
+/** At dusk it comes in layers, so that the night and its stars can come between them. */
+export const Dusk = () => <><Painted name="sky-dusk" kind="sky" /><Painted name="far-dusk" kind="far" /><Painted name="near-dusk" kind="near" /></>;
+export const DuskReeds = () => <Painted name="reeds-dusk" kind="reeds" />;
 
-function Menu({ items }) {
-  const menu = useRef(null);
-  return (
-    <details className="menu" ref={menu}>
-      <summary>Menu</summary>
-      <nav aria-label="Sections">{items.map(([href, label]) => <a key={href} href={href} onClick={() => { menu.current.open = false; }}>{label}</a>)}</nav>
-    </details>
-  );
-}
-
-// The bar at the top. On the home page its links go to the sections; elsewhere, to those sections on the home page.
+// The bar at the top: three links and the download. On a phone, the download.
 export function SiteHeader({ home = false }) {
   const prefix = home ? "" : base;
-  const items = links.map(([href, label]) => [`${prefix}${href}`, label]);
+  const to = (href) => (href.startsWith("#") ? `${prefix}${href}` : href.startsWith("/") ? sitePath(href) : href);
   return (
     <>
       <div className="progress" aria-hidden="true" />
       <header className="bar">
         <a className="brand" href={home ? "#top" : base} aria-label="Murmur, home"><Bird />Murmur</a>
-        <nav aria-label="Primary">{items.map(([href, label]) => <a key={href} href={href}>{label}</a>)}</nav>
-        <Menu items={items} />
+        <nav aria-label="Primary">{links.map(([href, label]) => <a key={href} href={to(href)}>{label}</a>)}</nav>
         <a className="get" href={`${prefix}#install`}>Download</a>
       </header>
     </>
@@ -142,23 +163,24 @@ const others = guides.filter((g) => !g.path.includes("-alternative/"));
 export function SiteFooter({ current }) {
   const home = current === "/";
   const prefix = home ? "" : base;
-  const app = [["#day", "A day with it"], ["#features", "Features"], ["#reminders", "Reminders"], ["#live", "Live mode"], ["#meetings", "Meetings"], ["#memory", "Memory"], ["#privacy", "Privacy"], ["#questions", "Questions"]];
+  const app = [["#top", "Try it"], ["#live", "Live mode"], ["#later", "Reminders"], ["#languages", "Languages"], ["#privacy", "Privacy"]].map(([at, label]) => [`${prefix}${at}`, label])
+    .concat([["", "Everything it does"], ["#meetings", "Meetings"], ["#memory", "Memory"], ["#questions", "Questions"]].map(([at, label]) => [current === features && at ? at : `${sitePath(features)}${at}`, label]));
   const project = [[github, "GitHub"], [`${github}/releases`, "Releases"], [`${github}/blob/main/CONTRIBUTING.md`, "Contributing"], [`${github}/blob/main/GOVERNANCE.md`, "Governance"], [`${github}/issues`, "Report a bug"]];
   const here = (path) => (current === path ? "page" : undefined);
   const guide = (g) => <li key={g.path}><a href={sitePath(g.path)} aria-current={here(g.path)}>{g.nav}</a></li>;
   return (
     <footer className="foot">
       <Torn seed={21} />
-      <div className="world" aria-hidden="true"><Layer name="sky-dusk" kind="sky" /><Layer name="far-dusk" kind="far" /><Layer name="near-dusk" kind="near" /><div className="night" /></div>
+      <div className="world" aria-hidden="true"><Dusk /><div className="night" /></div>
       <canvas id="star-flock" aria-hidden="true" />
-      <div className="world" aria-hidden="true"><Layer name="reeds-dusk" kind="reeds" /><div className="ground" /></div>
+      <div className="world" aria-hidden="true"><DuskReeds /><div className="ground" /></div>
       <div className="foot-in">
         <div>
           <h2>Say something.</h2>
           <Go href={`${prefix}#install`} light>Download Murmur</Go>
         </div>
         <div className="foot-links">
-          <nav aria-labelledby="foot-app"><h3 id="foot-app">Murmur</h3><ul>{app.map(([href, label]) => <li key={href}><a href={`${prefix}${href}`}>{label}</a></li>)}</ul></nav>
+          <nav aria-labelledby="foot-app"><h3 id="foot-app">Murmur</h3><ul>{app.map(([href, label]) => <li key={href}><a href={href}>{label}</a></li>)}</ul></nav>
           <nav aria-labelledby="foot-compare"><h3 id="foot-compare">Compare</h3><ul>{alternatives.map(guide)}</ul></nav>
           <nav aria-labelledby="foot-guides"><h3 id="foot-guides">Guides</h3><ul>{others.map(guide)}<li><a href={sitePath("/film/")} aria-current={here("/film/")}>The film</a></li></ul></nav>
           <nav aria-labelledby="foot-project"><h3 id="foot-project">Project</h3><ul>{project.map(([href, label]) => <li key={href}><a href={href}>{label}</a></li>)}</ul></nav>

@@ -91,3 +91,10 @@ export function onWindows() {
   const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent || "";
   return /windows|win32|win64|^win/i.test(platform);
 }
+
+// A phone or a tablet, which can't run it. (An iPad calls itself a Mac, but a Mac has no touch screen.)
+export function onPhone() {
+  if (typeof navigator === "undefined") return false;
+  const { userAgent = "", maxTouchPoints = 0 } = navigator;
+  return /Android|iPhone|iPod|iPad/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
+}

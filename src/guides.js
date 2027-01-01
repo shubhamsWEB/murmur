@@ -64,17 +64,17 @@ export const guides = [
     path: "/cluely-alternative/",
     nav: "A free Cluely alternative",
     title: "Murmur: a free, open-source Cluely alternative for meetings",
-    description: "Murmur is a free, open-source Cluely alternative for Mac and Windows: live answers and meeting notes beside your call, hidden from screen sharing at no cost.",
+    description: "Murmur is a free, open-source Cluely alternative for Mac and Windows: live answers and meeting notes beside your call, at no cost.",
     kicker: "Free and open source, for Mac and Windows",
     h1: "A free, open-source alternative to",
     hi: "Cluely",
-    lede: "Murmur does what you’d use Cluely for: it listens to your call, drafts answers you can read out while the question is still in the air, and keeps the notes. Its panel never shows in a shared screen or a recording. It’s free, hiding from screen sharing included, it runs on Mac and Windows, and the source is open for anyone to read.",
+    lede: "Murmur does what you’d use Cluely for: it listens to your call, drafts answers you can read out while the question is still in the air, and keeps the notes. Its panel is kept out of shared screens and recordings, and Murmur tells you if your Mac can’t do that. It’s free, with nothing held back, it runs on Mac and Windows, and the source is open for anyone to read.",
     sections: [
       {
         h2: "What you get, free",
         points: [
           ["Live answers beside the call", "When someone asks you something, an answer appears while it’s being written: the main point first, then the details, an example, and working code when code was asked for. Or press one key to answer what was just said."],
-          ["Hidden from screen sharing", "Murmur’s panel is left out of shared screens and recordings in Zoom, Teams, Meet and the rest. No bot joins the call, so nothing shows in the list of people either."],
+          ["Kept out of screen sharing", "Murmur’s panel is left out of shared screens and recordings. On macOS 15 and later some apps can still show it, so Murmur checks on your Mac and tells you. No bot joins the call, so nothing shows in the list of people either."],
           ["Notes worth keeping", "What was decided, who does what and by when, the numbers and names. Saved with the full transcript when the call ends, with a follow-up email drafted if you want one."],
           ["It sees the shared screen", "Ask about the slide or chart someone is presenting and Murmur answers from what’s on it."],
           ["Recap, follow-ups, what to say next", "Lost the thread? Ask for a recap. Want to dig in? Ask for follow-up questions. Or ask it anything privately, mid-call."],
@@ -84,7 +84,7 @@ export const guides = [
       {
         h2: "Murmur and Cluely, side by side",
         table: {
-          head: ["", "Price", "Hidden from screen sharing", "Works on", "Source code"],
+          head: ["", "Price", "Kept out of screen sharing", "Works on", "Source code"],
           rows: [
             ["Murmur", "Free", "Included", "Mac and Windows", "Open source (MIT)"],
             ["Cluely", "Free with limits, Pro $19.99 a month", "On the $149.99 a month plan", "Mac and iPhone", "Closed"],
@@ -95,7 +95,7 @@ export const guides = [
       {
         h2: "Where Murmur is different",
         paragraphs: [
-          "Nothing is held back for a higher plan, because there are no plans. Hiding from screen sharing, unlimited answers and unlimited notes are simply how Murmur works.",
+          "Nothing is held back for a higher plan, because there are no plans. Unlimited answers and unlimited notes are simply how Murmur works.",
           "You decide where your meeting goes. Speech can be turned into text on your own computer, and answers can come from a model on your computer too, so a whole meeting can stay on your machine. If you’d rather have Claude or OpenAI answer, the conversation goes to that provider with your own key. With Murmur Cloud it goes through Murmur’s server, which doesn’t store it.",
           "And meetings are one part of it. The same app types what you say in any app, answers questions about your screen, finds your files and carries out whole jobs across your apps.",
         ],
@@ -109,8 +109,8 @@ export const guides = [
       },
     ],
     faq: [
-      ["Is Murmur really a free Cluely alternative?", "Yes. Murmur is free and open source, with live answers, meeting notes and hiding from screen sharing included. If you answer with Claude, OpenAI or Sarvam, you pay that provider for what you use with your own key; a model on your own computer costs nothing, and Murmur Cloud is free up to a monthly allowance."],
-      ["Is Murmur hidden from screen sharing?", "Yes. Its meeting panel is left out of shared screens and recordings on Mac and Windows, and no bot joins your call."],
+      ["Is Murmur really a free Cluely alternative?", "Yes. Murmur is free and open source, with live answers and meeting notes included, in a panel kept out of screen sharing. If you answer with Claude, OpenAI or Sarvam, you pay that provider for what you use with your own key; a model on your own computer costs nothing, and Murmur Cloud is free up to a monthly allowance."],
+      ["Is Murmur hidden from screen sharing?", "On Windows, yes. On a Mac its panel asks to be left out too, but on macOS 15 and later some apps can still show it. Murmur checks when a meeting starts and tells you; then share one window, not your whole screen. No bot joins your call."],
       ["Does Murmur work on Windows?", "Yes. Meeting notes and live answers work on 64-bit Windows 10 and 11, and on Macs with Apple silicon."],
       ["Which meeting apps does it work with?", "Any call on your computer: Zoom, Microsoft Teams, Google Meet in a browser, Slack huddles, Webex, Discord and others. Murmur listens to the call’s sound and your microphone, so there’s nothing to install in the meeting app."],
     ],
@@ -180,7 +180,7 @@ export const guides = [
           ["Notes from your own computer", "Murmur listens to the call’s sound and your microphone. Nothing joins the call, and nothing is installed in Zoom, Teams or Meet."],
           ["Decisions and action items", "What was decided, who does what and by when, the numbers and names, shaped to the kind of meeting it is. A full transcript is saved under the notes."],
           ["Live answers, too", "When someone asks you something, an answer you can read out appears beside the call while it’s being written. Ask for a recap or follow-up questions at any point."],
-          ["Hidden from screen sharing", "Murmur’s panel is left out of shared screens and recordings, so sharing your screen never shows your notes."],
+          ["Kept out of screen sharing", "Murmur’s panel is left out of shared screens and recordings. On macOS 15 and later some apps can still show it, so Murmur checks on your Mac and tells you."],
         ],
       },
       {
@@ -232,7 +232,7 @@ export const guides = [
           ["Notes from your own computer", "Murmur listens to the call’s sound and your microphone. Nothing joins the call, and nothing is installed in Zoom, Teams or Meet."],
           ["Decisions and action items", "What was decided, who does what and by when, the numbers and names, shaped to the kind of meeting it is. A full transcript is saved under the notes."],
           ["Live answers, too", "When someone asks you something, an answer you can read out appears beside the call while it’s being written. Ask for a recap or follow-up questions at any point."],
-          ["Hidden from screen sharing", "Murmur’s panel is left out of shared screens and recordings, so sharing your screen never shows your notes."],
+          ["Kept out of screen sharing", "Murmur’s panel is left out of shared screens and recordings. On macOS 15 and later some apps can still show it, so Murmur checks on your Mac and tells you."],
         ],
       },
       {
@@ -251,7 +251,7 @@ export const guides = [
         paragraphs: [
           "Nobody sees a notetaker arrive. Murmur hears the call from your own computer, so there’s no extra participant, and nothing for the host to admit. You should still tell people you’re taking notes.",
           "Your notes stay with you. Each meeting is a Markdown file in your Documents folder with the full transcript. Speech can be turned into text on your own computer, and the notes can be written by a model on your computer too.",
-          "It helps during the meeting, not only after. When someone asks you something, Murmur drafts an answer beside the call, hidden from screen sharing.",
+          "It helps during the meeting, not only after. When someone asks you something, Murmur drafts an answer beside the call, in a panel kept out of screen sharing.",
         ],
       },
       {
@@ -284,7 +284,7 @@ export const guides = [
           ["Notes from your own computer", "Murmur listens to the call’s sound and your microphone. Nothing joins the call, and nothing is installed in Zoom, Teams or Meet."],
           ["Decisions and action items", "What was decided, who does what and by when, the numbers and names, shaped to the kind of meeting it is. A full transcript is saved under the notes."],
           ["Live answers, too", "When someone asks you something, an answer you can read out appears beside the call while it’s being written. Ask for a recap or follow-up questions at any point."],
-          ["Hidden from screen sharing", "Murmur’s panel is left out of shared screens and recordings, so sharing your screen never shows your notes."],
+          ["Kept out of screen sharing", "Murmur’s panel is left out of shared screens and recordings. On macOS 15 and later some apps can still show it, so Murmur checks on your Mac and tells you."],
         ],
       },
       {
@@ -303,7 +303,7 @@ export const guides = [
         paragraphs: [
           "Nobody sees a notetaker arrive. Murmur hears the call from your own computer, so there’s no extra participant, and nothing for the host to admit. You should still tell people you’re taking notes.",
           "Your notes stay with you. Each meeting is a Markdown file in your Documents folder with the full transcript. Speech can be turned into text on your own computer, and the notes can be written by a model on your computer too.",
-          "It helps during the meeting, not only after. When someone asks you something, Murmur drafts an answer beside the call, hidden from screen sharing.",
+          "It helps during the meeting, not only after. When someone asks you something, Murmur drafts an answer beside the call, in a panel kept out of screen sharing.",
         ],
       },
       {
@@ -336,7 +336,7 @@ export const guides = [
           ["Notes from your own computer", "Murmur listens to the call’s sound and your microphone. Nothing joins the call, and nothing is installed in Zoom, Teams or Meet."],
           ["Decisions and action items", "What was decided, who does what and by when, the numbers and names, shaped to the kind of meeting it is. A full transcript is saved under the notes."],
           ["Live answers, too", "When someone asks you something, an answer you can read out appears beside the call while it’s being written. Ask for a recap or follow-up questions at any point."],
-          ["Hidden from screen sharing", "Murmur’s panel is left out of shared screens and recordings, so sharing your screen never shows your notes."],
+          ["Kept out of screen sharing", "Murmur’s panel is left out of shared screens and recordings. On macOS 15 and later some apps can still show it, so Murmur checks on your Mac and tells you."],
         ],
       },
       {
@@ -355,7 +355,7 @@ export const guides = [
         paragraphs: [
           "Nobody sees a notetaker arrive. Murmur hears the call from your own computer, so there’s no extra participant, and nothing for the host to admit. You should still tell people you’re taking notes.",
           "Your notes stay with you. Each meeting is a Markdown file in your Documents folder with the full transcript. Speech can be turned into text on your own computer, and the notes can be written by a model on your computer too.",
-          "It helps during the meeting, not only after. When someone asks you something, Murmur drafts an answer beside the call, hidden from screen sharing.",
+          "It helps during the meeting, not only after. When someone asks you something, Murmur drafts an answer beside the call, in a panel kept out of screen sharing.",
         ],
       },
       {
@@ -376,11 +376,11 @@ export const guides = [
     path: "/final-round-ai-alternative/",
     nav: "A free Final Round AI alternative",
     title: "Murmur: a free, open-source Final Round AI alternative",
-    description: "Murmur is a free, open-source alternative to Final Round AI for Mac and Windows: live answers and notes beside any call, hidden from screen sharing.",
+    description: "Murmur is a free, open-source alternative to Final Round AI for Mac and Windows: live answers and notes beside any call.",
     kicker: "Free and open source, for Mac and Windows",
     h1: "A free, open-source alternative to",
     hi: "Final Round AI",
-    lede: "Murmur gives you what Final Round AI’s copilot does, an answer beside the call while the question is still in the air, for any meeting and not only interviews. It’s free and open source, hidden from screen sharing, and you choose the AI that answers.",
+    lede: "Murmur gives you what Final Round AI’s copilot does, an answer beside the call while the question is still in the air, for any meeting and not only interviews. It’s free and open source, and you choose the AI that answers.",
     sections: [
       {
         h2: "What you get, free",
@@ -388,13 +388,13 @@ export const guides = [
           ["Notes from your own computer", "Murmur listens to the call’s sound and your microphone. Nothing joins the call, and nothing is installed in Zoom, Teams or Meet."],
           ["Decisions and action items", "What was decided, who does what and by when, the numbers and names, shaped to the kind of meeting it is. A full transcript is saved under the notes."],
           ["Live answers, too", "When someone asks you something, an answer you can read out appears beside the call while it’s being written. Ask for a recap or follow-up questions at any point."],
-          ["Hidden from screen sharing", "Murmur’s panel is left out of shared screens and recordings, so sharing your screen never shows your notes."],
+          ["Kept out of screen sharing", "Murmur’s panel is left out of shared screens and recordings. On macOS 15 and later some apps can still show it, so Murmur checks on your Mac and tells you."],
         ],
       },
       {
         h2: "Murmur and Final Round AI, side by side",
         table: {
-          head: ["", "Price", "Hidden from screen sharing", "Works on", "Source code"],
+          head: ["", "Price", "Kept out of screen sharing", "Works on", "Source code"],
           rows: [
             ["Murmur", "Free, no limits", "Included", "Mac and Windows", "Open source (MIT)"],
             ["Final Round AI", "Preparation free; live copilot from $25 a month", "Stealth Mode on Pro", "Mac and Windows", "Closed"],
@@ -420,7 +420,7 @@ export const guides = [
     ],
     faq: [
       ["Is Murmur really free?", "Yes. Murmur is free and open source, with no limit on meetings or minutes. If notes and answers are written by Claude, OpenAI or Sarvam, you pay that provider with your own key; a model on your own computer costs nothing, and Murmur Cloud is free up to a monthly allowance."],
-      ["Is Murmur hidden from screen sharing?", "Yes. Its meeting panel is left out of shared screens and recordings on Mac and Windows, and no bot joins your call."],
+      ["Is Murmur hidden from screen sharing?", "On Windows, yes. On a Mac its panel asks to be left out too, but on macOS 15 and later some apps can still show it. Murmur checks when a meeting starts and tells you; then share one window, not your whole screen. No bot joins your call."],
       ["Where are my notes kept?", "In Documents › Murmur Meetings on your own computer, one Markdown file per meeting with the notes and the transcript. Murmur keeps no copy anywhere else."],
       ["Should I tell people I’m taking notes?", "Yes. Tell the people in the meeting; in many places the law asks you to before anything is recorded or transcribed."],
     ],

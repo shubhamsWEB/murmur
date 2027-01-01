@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Face } from "../Icons";
 import { Section } from "../Parts";
-import { useBeat } from "../motion";
-import { languages, meetingFacts, meetingSteps, memoryApps, memoryExamples } from "../content";
+import { meetingFacts, meetingSteps, memoryApps, memoryExamples } from "../content";
 
-// What Murmur hears and keeps: meetings, memory and languages.
+// What Murmur hears and keeps: meetings and memory.
 
 const Notes = ({ title, children }) => <>{title && <p className="faint">{title}</p>}<ul>{children}</ul></>;
 // Murmur's panel at each step, and who's talking (0 Priya, 1 you).
@@ -38,7 +37,7 @@ export function Meetings() {
             <div className="panel">{panel}</div>
           </div></div>
           <div className="mac-base" />
-          <p className="small">The dashed panel is Murmur. It’s left out of shared screens and recordings. Tell the people you meet that you’re taking notes; in many places the law asks you to.</p>
+          <p className="small">The dashed panel is Murmur. It’s kept out of shared screens, and it tells you if your Mac can’t do that. Tell the people you meet that you’re taking notes; in many places the law asks you to.</p>
         </div>
       </div>
       <dl className="facts">{meetingFacts.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
@@ -68,29 +67,6 @@ export function Memory() {
         <p className="lede">Your AI tools can ask it too, so they start out knowing your work.</p>
         <p className="slashed"><Slashed>{memoryApps.map((name) => <span key={name}>{name}</span>)}</Slashed></p>
         <p className="small">Murmur adds itself to the ones on your Mac and backs up their settings first. They can read, never change. What a tool reads goes to the model it uses.</p>
-      </div>
-    </Section>
-  );
-}
-
-export function Languages() {
-  const [spoken, setSpoken] = useState(0);
-  const [held, setHeld] = useState(false);
-  useBeat(2800, () => { if (!held) setSpoken((i) => (i + 1) % languages.length); });
-  const [, line, code, where] = languages[spoken];
-  return (
-    <Section id="languages" name="Languages" labelledBy="languages-title">
-      <div className="two">
-        <div>
-          <h2 className="as-lede" id="languages-title">Talk the way you talk at home.</h2>
-          <div className="slashed picks" onMouseLeave={() => setHeld(false)}>
-            <Slashed>{languages.map(([name, , lang], i) => (
-              <button key={name} type="button" lang={lang} className={i === spoken ? "on" : ""} aria-pressed={i === spoken}
-                onMouseEnter={() => { setHeld(true); setSpoken(i); }} onClick={() => { setHeld(true); setSpoken(i); }}>{name}</button>
-            ))}</Slashed>
-          </div>
-        </div>
-        <div className="spoken"><p lang={code}>{line}</p><small>{where}</small></div>
       </div>
     </Section>
   );
