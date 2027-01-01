@@ -141,7 +141,8 @@ export const Dusk = () => <><Painted name="sky-dusk" kind="sky" /><Painted name=
 export const DuskReeds = () => <Painted name="reeds-dusk" kind="reeds" />;
 
 // The bar at the top: three links and the download. On a phone, the download.
-export function SiteHeader({ home = false }) {
+/** `children`: what a page adds to the bar, before the download. */
+export function SiteHeader({ home = false, children }) {
   const prefix = home ? "" : base;
   const to = (href) => (href.startsWith("#") ? `${prefix}${href}` : href.startsWith("/") ? sitePath(href) : href);
   return (
@@ -150,6 +151,7 @@ export function SiteHeader({ home = false }) {
       <header className="bar">
         <a className="brand" href={home ? "#top" : base} aria-label="Murmur, home"><Bird />Murmur</a>
         <nav aria-label="Primary">{links.map(([href, label]) => <a key={href} href={to(href)}>{label}</a>)}</nav>
+        {children}
         <a className="get" href={`${prefix}#install`}>Download</a>
       </header>
     </>
@@ -163,7 +165,7 @@ const others = guides.filter((g) => !g.path.includes("-alternative/"));
 export function SiteFooter({ current }) {
   const home = current === "/";
   const prefix = home ? "" : base;
-  const app = [["#top", "Try it"], ["#live", "Live mode"], ["#later", "Reminders"], ["#languages", "Languages"], ["#privacy", "Privacy"]].map(([at, label]) => [`${prefix}${at}`, label])
+  const app = [["#top", "See it work"], ["#live", "Live mode"], ["#later", "Reminders"], ["#languages", "Languages"], ["#privacy", "Privacy"]].map(([at, label]) => [`${prefix}${at}`, label])
     .concat([["", "Everything it does"], ["#meetings", "Meetings"], ["#memory", "Memory"], ["#questions", "Questions"]].map(([at, label]) => [current === features && at ? at : `${sitePath(features)}${at}`, label]));
   const project = [[github, "GitHub"], [`${github}/releases`, "Releases"], [`${github}/blob/main/CONTRIBUTING.md`, "Contributing"], [`${github}/blob/main/GOVERNANCE.md`, "Governance"], [`${github}/issues`, "Report a bug"]];
   const here = (path) => (current === path ? "page" : undefined);

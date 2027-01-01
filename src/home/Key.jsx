@@ -1,10 +1,11 @@
+import { lines } from "../play/lines";
 import { Sheet } from "./drawings";
 
-// What every part you can try is made of: the key, with what to say on it, and the starling.
+// What every part that plays is made of: the key, and the starling.
 
-const MOVES = ["idle", "listen", "think", "done"];
+const MOVES = ["idle", "talk", "listen", "think", "done"];
 
-/** The starling, moved by play/starling.js: its four moves, its shadow and what it sometimes carries. */
+/** The starling, moved by play/starling.js: its pictures, its shadow and what it sometimes carries. */
 export const Starling = ({ load = <Sheet small /> }) => (
   <>
     <i className="sprite-load" aria-hidden="true">{load}</i>
@@ -13,19 +14,38 @@ export const Starling = ({ load = <Sheet small /> }) => (
   </>
 );
 
-/** The app's own key, drawn: press it, click it or use the space bar, and what's on it is said. It's coral while it can
- * be pressed. `state`: the part's own (talking, heard, busy). `done`: what came of it, in place of the instruction.
- * `tap`: it's only pressed, nothing is said. */
-export function Key({ keyProps, says, lang, state: { talking, heard, busy }, doing = "", done = "", tap = false, hint = tap ? "Press it" : "Hold to say it" }) {
-  const words = says.split(" ");
-  const look = talking ? "down" : busy || done ? "rest" : "ready";
+const Play = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.8v10.4L13.2 8z" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>;
+const Pause = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.4 3.4v9.2M10.6 3.4v9.2" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>;
+/** The little bars that move with the voice. */
+const Levels = () => <i className="levels" aria-hidden="true"><i /><i /><i /></i>;
+
+/** A line's words, the ones still to be said paler. */
+export const Words = ({ of, heard = Infinity, quoted = false }) => {
+  const words = of.split(" ");
+  return words.map((word, i) => <i key={i} className={i < heard ? "" : "unsaid"}>{i ? " " : quoted ? "“" : ""}{word}{quoted && i === words.length - 1 ? "”" : ""}</i>);
+};
+
+/** The app's own key, drawn. Press it and its part plays, press it again and it pauses. Meanwhile it goes down by itself
+ * whenever you'd be holding it, and shows what's being said. `first`: the line on it before it starts. `hint`: what
+ * pressing it does. `done`: what came of it all. */
+export function Key({ keyProps, state: { saying, coming, last, heard, running, held, over, status }, first, hint = "Press to hear it", again = "Play it again", done = "" }) {
+  const line = lines[saying ?? coming];                                  // being said, or just about to be
+  const said = running && line && !line.shown ? line : lines[last ?? first];   // some answers are on the Mac already
+  const talking = running && said === line, yours = talking && said.who === "you" && !said.call;
+  const look = held || !running ? (over && !running ? "over" : "ready") : yours ? "down" : "rest";
+
+  let small = status;
+  if (held) small = "Paused. Press to carry on";
+  else if (!running) small = over ? done : <>{hint}<kbd>space</kbd></>;
+  else if (yours) small = <><Levels />Listening</>;
+  else if (line?.call) small = line.call;
+  else if (line?.who === "murmur") small = "Murmur";
+
   return (
-    <button type="button" className={`key ${look}`} {...keyProps} aria-label={tap ? says : `Say: ${says}`}>
-      <span lang={lang}>{words.map((w, i) => <i key={i} className={talking && i >= heard ? "unsaid" : ""}>{i ? " " : tap ? "" : "“"}{w}{i === words.length - 1 && !tap && "”"}</i>)}</span>
-      <small>{talking ? <><Levels />Listening</> : busy ? doing : done || <>{hint}<kbd>space</kbd></>}</small>
+    <button type="button" className={`key ${look}`} {...keyProps} aria-label={held ? "Carry on" : running ? "Pause" : over ? again : `Play: ${said.text}`}>
+      <b>{running && !held ? <Pause /> : <Play />}</b>
+      <span lang={running && said.lang ? said.lang : undefined}>{over && !running ? again : <Words key={said.text} of={said.text} heard={talking ? heard * Boolean(saying) : Infinity} quoted={said.who !== "murmur"} />}</span>
+      <small>{small}</small>
     </button>
   );
 }
-
-/** The little bars that move while Murmur listens. */
-const Levels = () => <i className="levels" aria-hidden="true"><i /><i /><i /></i>;

@@ -3,11 +3,11 @@ import { usePlayed } from "../play/use";
 import { LanguagesPlay, languagesStart } from "../play/languages";
 import { Key, Starling } from "./Key";
 
-// Languages: what a keyboard makes of Hinglish, Hindi or French, put right word by word when the visitor says it.
+// Languages: what a keyboard makes of Hinglish, Hindi or French, put right word by word as it's said.
 
 export default function Languages() {
-  const { state, player, el, stage, keyProps } = usePlayed("languages", (show) => new LanguagesPlay(show), languagesStart);
-  const { at, right, busy } = state;
+  const { state, el, stage, keyProps } = usePlayed((draw) => new LanguagesPlay(draw), languagesStart);
+  const { at, right } = state;
   const now = languages[at], said = now.says.split(" "), guess = now.guess.split(" ");
   return (
     <section className="to-try paper" id="languages" aria-labelledby="languages-title" ref={el}>
@@ -17,6 +17,7 @@ export default function Languages() {
       </div>
       <div className="message" ref={stage}>
         <i className="edge" data-at="lid" />
+        <b lang={now.lang} key={at}>{now.name}</b>
         <p className={`in-${now.lang}`}>
           {said.map((word, i) => {
             const done = i < right, same = word === guess[i];
@@ -25,10 +26,7 @@ export default function Languages() {
         </p>
         <Starling />
       </div>
-      <Key keyProps={keyProps} says={now.says} lang={now.lang} state={state} doing="Writing what you said" done={right && !busy ? "Written the way you said it" : ""} />
-      <nav className="tabs" aria-label="Languages">
-        {languages.map((l, i) => <button key={l.lang} type="button" lang={l.lang} aria-current={i === at ? "true" : undefined} onClick={() => player.current.pick(i)}>{l.name}</button>)}
-      </nav>
+      <Key keyProps={keyProps} state={state} first="languages-hinglish" done="Written the way you say it" />
       <p className="sr-only" role="status">{right >= said.length ? `Written as you said it, in ${now.english}.` : ""}</p>
     </section>
   );

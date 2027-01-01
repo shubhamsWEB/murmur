@@ -7,35 +7,23 @@ export const github = `https://github.com/${repo}`;
 // The bar's links: a page, a place on the home page, and GitHub.
 export const links = [["/features/", "Features"], ["#privacy", "Privacy"], [github, "GitHub"]];
 
-// What the key does. The home page lets you try the ones with a `word`, which ends its headline: `line` says it in a
-// sentence, `says` is on the key (`tap`: pressed, not said, as in the app), and `after` is what happened, for anyone who can't see it (home/Stage.jsx and
-// Scenes.jsx draw them, play/plays.js runs them). `about` is the whole of it in words (Features.jsx).
+// What the key does. The home page shows the ones with a `word`, which ends its headline (home/Stage.jsx and Scenes.jsx draw
+// them, play/plays.js runs them, and what's said in them is in play/lines.js). `about` is the whole of it in words, with
+// something you might say (Features.jsx).
 export const moments = [
   { id: "type", name: "Type", word: "typed.", says: "Paneer roll please, no onions.",
-    line: "Hold a key and talk. Your words go where your cursor is, in any app.",
-    after: "Your words are typed into the chat where your cursor was.",
     about: "Your words go in where the cursor is, in any app. Most people talk about three times faster than they type." },
-  { id: "reply", name: "Reply", says: "yes but after 5", tap: true,
+  { id: "reply", name: "Reply",
     about: "Click in a reply box and tap the key once. Murmur reads the conversation and writes your answer. You send it. On the Mac." },
   { id: "ask", name: "Ask", word: "answered.", says: "What does this want from me?",
-    line: "Ask about anything on your screen. It reads to the end, so you don’t have to.",
-    after: "Murmur read the mail to the end: “Priya needs the Q3 deck with the new pricing slide, by Friday, 4 pm.”",
     about: "It reads what’s in front of you, right to the end, and answers beside your work." },
   { id: "do", name: "Do", word: "done.", says: "Send my latest resume to Arjun on WhatsApp.",
-    line: "Give it the whole job. It finds the file, opens the chat and sends it. On the Mac for now.",
-    after: "Murmur found the one you edited yesterday, opened your chat with Arjun and sent it.",
     about: "It opens apps, clicks, types and fills in forms, and checks its own work. It asks before it pays or deletes, and before it sends anything you didn’t ask for." },
   { id: "find", name: "Find", word: "found.", says: "My cat on the blue sofa.",
-    line: "Describe a file the way you remember it. It looks inside documents and photos.",
-    after: "Three matches: two photos of the cat on the sofa, and Sofa invoice.pdf, because its first page says “colour: Blue Lagoon”.",
     about: "Describe a file the way you remember it. It searches inside documents, recordings and photos, in folders you choose." },
-  { id: "meet", name: "Meet", word: "noted.", says: "Take notes", tap: true,
-    line: "It takes notes on your calls, and has an answer ready when someone asks you. No bot joins.",
-    after: "What was decided is in the notes, and an answer to Priya’s question is beside the call.",
+  { id: "meet", name: "Meet", word: "noted.",
     about: "It takes the notes and drafts an answer when someone asks you something. No bot joins the call." },
   { id: "remember", name: "Remember", word: "remembered.", says: "What did I promise this week?",
-    line: "It keeps what you promised, and where you said it. On the Mac.",
-    after: "Three things, each with where you said it: the deck for Priya by Friday, Arjun’s pull request, and a call back to the accountant.",
     about: "People, promises and plans, from the apps you turn on. On the Mac." },
 ];
 
@@ -68,11 +56,6 @@ export const hearing = [
   ["The “um” goes, and so does the time you changed.", "With AI cleanup on. It’s off until you want it."],
   ["Typed where your cursor is, in any app."],
 ];
-
-// The rest of the home page's things to say: Live's two, one after the other, a reminder, and one with the Wi-Fi off.
-export const liveLines = ["Compare these two flats.", "And the one in Indiranagar."];
-export const laterLine = "Remind me in 20 minutes to leave for the station.";
-export const secret = "It was me. I ate the last jalebi.";
 
 export const scheduleExamples = ["Remind me in 20 minutes to leave for the station", "Every weekday at 9:30, open my calendar", "Tomorrow at 8 am, summarise my unread emails", "Every hour, remind me to stretch"];
 
@@ -137,20 +120,6 @@ export const memoryExamples = [
   ["What was I doing yesterday?", "Three hours on the payments release, a call with Arjun about the launch, and the new pricing page.", [["Xcode", "3 h 05 min"], ["Zoom", "25 min"], ["Figma", "1 h 10 min"]]],
 ];
 export const memoryApps = ["Claude Code", "Claude Desktop", "Cursor", "Codex", "VS Code", "Windsurf", "Gemini CLI", "LM Studio", "Cline"];
-
-// What this visitor did on the page, as the end of "On this page you've already…" (home/Get.jsx).
-export const didHere = {
-  type: () => "saved your lunch",
-  ask: () => "read a very long mail",
-  do: () => "sent the right resume",
-  find: () => "found the cat",
-  meet: () => "written up a call",
-  remember: () => "remembered three promises",
-  live: () => "compared three flats",
-  later: () => "left for the station on time",
-  languages: (how) => `written ${how} the way you said it`,
-  privacy: (how) => (how === "off" ? "talked with the Wi-Fi off" : "owned up about the jalebi"),
-};
 
 // Languages, played (home/Languages.jsx). `says`: something said in it. `guess`: what a keyboard's autocorrect makes of
 // the same sounds, word for word, so that each word can be put right.

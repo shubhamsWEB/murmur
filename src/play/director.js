@@ -1,61 +1,69 @@
 import { Player } from "./player";
 
-// Runs the first screen, one thing at a time: it waits with its small problem, the visitor says what's on the key, and
-// its `play` does the rest, step by step (plays.js). Then the next one comes.
+// Runs the first screen: the visitor's side asks Murmur what it can do, and it shows all six things, one after another
+// (plays.js), with nothing to press in between.
 
-const ENJOY = 4200;   // how long what was done stays before the next one comes
-
-/** One of them, waiting. `phase`: rest, working (Murmur does it) and done. `status`: what it's doing, in words. */
-export const atRest = (moments, at = 0) => ({ at, phase: "rest", talking: false, heard: 0, busy: false, status: "", paid: false, now: { ...moments[at].start } });
+/** One of them, before it happens. `paid`: it has, and the headline gets its word. */
+export const atRest = (moments, at = 0) => ({ at, paid: false, now: { ...moments[at].start } });
 
 export class Director extends Player {
-  constructor(moments, show) {
-    super(atRest(moments), show);
+  constructor(moments, draw) {
+    super(atRest(moments), draw);
     this.moments = moments;
+    this.met = false;   // it has said hello
   }
 
-  get moment() { return this.moments[this.state.at]; }
+  /** Where it stopped, or from the start once it has shown everything. */
+  fresh(again) {
+    if (again) this.met = false;
+    return atRest(this.moments, again ? 0 : this.state.at);
+  }
+  /** From one of them on: its tab was pressed. */
+  turnTo(at) { this.met = true; this.set({ ...atRest(this.moments, at), over: false }); }
 
   now(change) { this.draw({ now: { ...this.state.now, ...change } }); }
-  status(text) { this.set({ status: text }); }
-  /** The payoff: the headline gets its word. */
-  paid(text) { this.set({ status: text, paid: true }); this.note?.(this.moment.id); }
+  paid(text) { this.set({ status: text, paid: true }); }
 
-  /** Goes to one of them, waiting. */
-  go(at) {
-    this.bird.stop();
-    this.clear();
-    this.draw(atRest(this.moments, at));
-    this.bird.toPerch().then(() => { if (!this.state.talking) this.bird.do("idle"); });
-  }
-  next() { this.go((this.state.at + 1) % this.moments.length); }
+  get opens() { return this.met ? this.moments[this.state.at].opens : "show-you"; }
 
-  press() { if (this.moment.tap && this.state.phase === "rest") this.said(); else super.press(); }
-  line() { return this.moment.says; }
-  ready() {
-    if (this.state.phase !== "done") return true;
-    this.next();   // on to the next one, without waiting
-    return false;
+  async play() {
+    if (!this.met) await this.greet();
+    this.met = true;
+    for (let { at } = this.state; at < this.moments.length; at += 1) {
+      if (at !== this.state.at) {
+        this.draw({ ...atRest(this.moments, at), status: "", coming: this.moments[at].opens });
+        this.bird.toPerch(420, 60);
+        await this.stay(260);
+      }
+      await this.moments[at].play(this);
+      await this.stay(at < this.moments.length - 1 ? 760 : 300);
+    }
+    await this.leave();
   }
 
-  async said() {
-    this.set({ phase: "working", busy: true });
-    this.bird.land();   // it may still have been on its way
-    await this.moment.play(this);
-    this.set({ phase: "done", busy: false });
-    if (this.state.at === this.moments.length - 1) { this.end(); return; }
-    const on = () => { if (!this.watched || document.hidden) this.later("next", 1000, on); else this.next(); };
-    this.later("next", ENJOY, on);
-  }
-
-  /** After the last one the bird goes to the download button, if there is one in sight. */
-  async end() {
-    await this.wait(2600);
-    const button = this.button?.();
-    if (!button) return;
-    const to = this.bird.beyond(button);
-    await this.bird.fly([to.x - 42, to.y + to.tall], 1000, 130, 0.42);
-    this.bird.left = false;
+  async greet() {
+    await this.stay(120);
+    await this.say("show-you");
     this.bird.do("done");
+    await this.stay(480);
+    await this.say("show");
+    await this.stay(260);
+  }
+
+  /** And off to the download buttons, if they're in sight. */
+  async leave() {
+    const { bird } = this;
+    if (!bird.settled) await bird.toPerch(560, 70);
+    this.status("");
+    await this.say("end");
+    const row = this.buttons?.(), box = row?.firstElementChild?.getBoundingClientRect();
+    if (box && box.bottom < window.innerHeight) {
+      // Beside them: before the first if there's room, or else after the last.
+      const before = box.left > 96, at = bird.beyond(before ? row.firstElementChild : row.lastElementChild);
+      await bird.fly([before ? at.x - 42 : at.x + at.wide + 52, at.y + at.tall], 1000, 130, 0.42);
+      bird.left = !before;
+    }
+    bird.do("done");
+    await this.stay(500);
   }
 }

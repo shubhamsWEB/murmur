@@ -1,8 +1,8 @@
-import { laterLine } from "../content";
 import { Player } from "./player";
+import { show } from "./show";
 
-// A reminder, to try: time is a wire, now at the left and later to the right. The starling pegs your note where it
-// belongs, and twenty seconds on it brings it to you, wherever you've got to (home/Reminder.jsx).
+// A reminder, played: time is a wire, now at the left and later to the right. The starling pegs the note where it belongs,
+// and twenty seconds on it brings it to the visitor, wherever they've got to (home/Reminder.jsx).
 
 const SAG = 150, SOON = 20000;
 /** How far the wire hangs at a place along it (0 to 1), in pixels. */
@@ -11,31 +11,29 @@ export const hang = (along) => { const t = (along * 1440 + 10) / 1460; return SA
 export const places = { now: 0.24, due: 0.66 };
 
 /** `pinned`: the note's on the wire. `taken`: the bird has it again. `away`: and has gone off with it. */
-export const laterStart = { talking: false, heard: 0, busy: false, pinned: false, taken: false, away: false };
+export const laterStart = { pinned: false, taken: false, away: false };
 
 export class LaterPlay extends Player {
-  constructor(show) {
-    super(laterStart, show, { waits: 0.5, along: 0.1, perch: () => this.on(places.now) });
+  constructor(draw) {
+    super(laterStart, draw, { waits: 0.5, along: 0.1, perch: () => this.on(places.now) });
     this.bumped = -9999;
     this.began = 0;
   }
 
-  attach(stage) {
+  attach(stage, el) {
     this.wire = stage.querySelector(".wire");
     this.layer = stage.querySelector(".on-wire");
     this.fuse = stage.querySelector(".burnt");
     this.spark = stage.querySelector(".spark");
     this.stage = stage;
-    super.attach(stage);
-    this.keeper.current = { take: () => this.take(), home: () => this.home(), back: () => this.back() };
+    super.attach(stage, el);
   }
-  detach() { this.keeper.current = null; super.detach(); }
 
   /** A place on the wire, in the stage's pixels. */
   on(along) { return [this.wire.offsetWidth * along, this.wire.offsetTop + hang(along)]; }
 
-  line() { return laterLine; }
-  ready() { return !this.state.pinned; }
+  get opens() { return "later-you"; }
+  fresh() { show.forget(); this.began = 0; this.burn(places.now); return laterStart; }
 
   /** The wire gives a little when something lands on it. */
   bump(by) { this.bumped = performance.now(); this.by = by; }
@@ -56,11 +54,13 @@ export class LaterPlay extends Player {
   }
 
   /** It nods, pegs the note where it belongs, and that's all you have to do. */
-  async said() {
+  async play() {
     const { bird } = this;
-    this.set({ busy: true });
+    await this.stay(250);
+    await this.say("later-you");
+    this.status("Pegging it up");
     bird.do("done");
-    await this.wait(900);
+    await this.wait(700);
     bird.carrying = true;
     await bird.fly(this.on(places.due), 860, 84);
     bird.carrying = false;
@@ -69,17 +69,18 @@ export class LaterPlay extends Player {
     await this.wait(520);
     await bird.toPerch(760, 70);
     this.bump(5);
+    this.status("Kept");
+    await this.say("later");
     bird.do("idle");
     this.began = performance.now();
-    this.remind(SOON);
-    this.set({ busy: false });
+    show.remind(SOON, this);
+    await this.stay(300);
   }
 
   /** It's time. If anyone's watching the wire, the bird takes the note down and sets off from there. */
   async take() {
     const { bird } = this;
     this.began = 0;
-    this.set({ busy: true });
     if (!this.watched) { this.draw({ taken: true, away: true }); return null; }
     await bird.fly(this.on(places.due), 620, 60);
     bird.carrying = true;
@@ -99,7 +100,7 @@ export class LaterPlay extends Player {
     bird.sit();
     bird.do("idle");
     this.burn(places.now);
-    this.draw(laterStart);
+    this.draw({ ...laterStart, over: true });
     this.bump(5);
   }
 }

@@ -71,23 +71,29 @@ Elsewhere, set `VITE_SITE_URL` to the site's address.
 
 ## How it's put together
 
-Speckled paper with ruled lines, line-drawn computers, and a painted marsh behind the paper. The home page is one thing
-to try on each screen, all with the same key. What to say is on the key: press it, or the space bar, and the starling
-does it. Nobody has to speak.
+Speckled paper with ruled lines, line-drawn computers, and a painted marsh behind the paper. The home page plays
+itself: press a key on it once, or the space bar, and it runs from start to end, out loud. A person asks, the starling
+does it and says so. From then on every part starts when it's scrolled to. Another press pauses.
 
-- `src/App.jsx` lists the home page's parts, in order. `src/home/` draws them, `src/play/` runs them, their words are in
-  `src/content.js` and their styles in `src/stage.css`.
-- `src/play/player.js` is what every part shares: the key, its words as they're said, and the bird (`starling.js`), which
-  finds its places by their `data-at` names, so the same play runs on a phone. Each part has its own file on top of that:
-  `director.js` and `plays.js` for the first screen, then `live.js`, `later.js`, `languages.js` and `privacy.js`.
-  `key.jsx` gives the space bar to the part that fills most of the screen, and `day.jsx` keeps what the visitor tried,
-  for the line above the last download button and the reminder that finds them.
-- With less motion asked for, the bird is simply where it was going, and everything still happens. Without JavaScript
-  each part shows how it starts.
+- `src/App.jsx` lists the home page's parts, in order. `src/home/` draws them, `src/play/` runs them, and their styles
+  are in `src/stage.css`.
+- `src/play/show.js` decides what plays: the press that starts it, pausing, the part that's in front of the visitor, the
+  sound switch, and the reminder that finds them later.
+- `src/play/player.js` is what every part shares: a clock that stops while it's paused (`clock.js`), the lines being said,
+  and the bird (`starling.js`), which finds its places by their `data-at` names, so the same play runs on a phone. Each
+  part's own story is its `play()`: `director.js` and `plays.js` for the first screen, then `live.js`, `later.js`,
+  `languages.js` and `privacy.js`.
+- What's said is in `src/play/lines.js`, with the second each word starts and how loud it is, for the words on the key,
+  its bars and the bird's beak. The recordings are in `public/media/say/`, one for each line: change a line in both.
+  Murmur speaks in its own voice (`murmur-engine voice-service` in the app repo); the person is Sarvam's Deven and Priya
+  its Zarina, both Bulbul v4. `src/play/voice.js` plays them.
+- If a recording doesn't come, or the sound is off, the show runs the same with its words on the key. With less motion
+  asked for, the bird is simply where it was going. Without JavaScript each part shows how it starts.
 - `public/art/starling/` has the bird's four moves, the app's own (`shell/starling` in the app repo), ten frames to a
-  row. Change them when the app's change.
+  row, and `bird-talk.webp`: the first ten frames of it waiting, with the beak open a little, more and wide. Change them
+  when the app's change.
 - `src/Features.jsx` is `/features/`, all of it in words, with its sections in `src/features/`. Addresses given out
-  before the home page was something to try (`/#meetings` and so on) go there: `src/play/old-places.js`.
+  before the home page played itself (`/#meetings` and so on) go there: `src/play/old-places.js`.
 - `src/Site.jsx` picks the page for an address, `src/Guide.jsx` and `src/FilmPage.jsx` draw the others, and
   `src/Parts.jsx` holds what every page shares.
 - `src/motion.js` holds the scroll motion. It writes a few numbers (`--page`, `--drawn`, `--grown`) for `src/styles.css`

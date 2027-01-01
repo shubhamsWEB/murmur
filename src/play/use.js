@@ -1,25 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useKey } from "./key";
-import { useToday } from "./day";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { resting } from "./player";
+import { show } from "./show";
 
-/** Runs a played part of the page. `make(show)` is its player. Gives the component what to draw (`state`), the player,
- * the key, and two refs: `el` for the whole part (it has the key while it's in front) and `stage`, where the bird is. */
-export function usePlayed(id, make, start) {
-  const stage = useRef(null), player = useRef(null);
-  const [state, show] = useState(start);
-  const { note, remind } = useToday();
-  const making = useRef(make);
+/** Runs a part of the page that plays. `make(draw)` is its player, `start` how it stands before. Gives the component what to
+ * draw (`state`), the player, what its key needs, and two refs: `el` for the whole part, `stage` for where the bird is. */
+export function usePlayed(make, start) {
+  const el = useRef(null), stage = useRef(null), player = useRef(null), making = useRef(make);
+  const [state, draw] = useState({ ...resting, ...start });
 
   useEffect(() => {
-    const p = making.current(show);
-    Object.assign(p, { note, remind });
+    const p = making.current(draw);
     player.current = p;
-    p.attach(stage.current);
-    return () => p.detach();
-  }, [note, remind]);
+    p.attach(stage.current, el.current);
+    const leave = show.join(p);
+    return () => { leave(); p.detach(); };
+  }, []);
 
-  const press = useCallback(() => player.current?.press(), []);
-  const release = useCallback(() => player.current?.release(), []);
-  const { el, keyProps } = useKey(id, press, release);
+  const keyProps = useMemo(() => ({ "data-key": "", onClick: () => show.press(player.current) }), []);
   return { state, player, el, stage, keyProps };
 }

@@ -1,13 +1,15 @@
-import { longMail, moments, promises, resumes } from "../content";
+import { longMail, promises, resumes } from "../content";
+import { lines } from "../play/lines";
 import { CatInBlanket, CatOnSofa, Person, Roll, Sheet } from "./drawings";
+import { Words } from "./Key";
 
-// What's on the Mac for each thing to try. Each draws `now`, its own state, which play/plays.js changes step by step. The
-// data-at names are where the starling goes.
+// What's on the Mac in each of the six. Each draws `now`, its own state, which play/plays.js changes step by step, and what's
+// being said, if it's on the screen too. The data-at names are where the starling goes.
 
 const words = (text) => text.split(" ");
 
 function Type({ now }) {
-  const { says } = moments[0];
+  const says = lines["type-you"].text;
   return (
     <div className="scene chat">
       <p className="top">Lunch</p>
@@ -21,7 +23,7 @@ function Type({ now }) {
 }
 
 /** A mail too long for the screen. Once it's read, only the two lines that matter are left. */
-function Ask({ now }) {
+function Ask({ now, saying, heard }) {
   let marked = 0;
   return (
     <div className={`scene mail ${now.reading ? "reading" : ""} ${now.folded ? "folded" : ""}`}>
@@ -33,7 +35,7 @@ function Ask({ now }) {
           return <div key={i}><p>{line[0]}<mark className={now.found >= marked ? "on" : ""}>{line[1]}</mark>{line[2]}</p></div>;
         })}
       </div></div>
-      <p className={`answer ${now.answered ? "in" : ""}`} data-at="answer">Priya needs the Q3 deck with the new pricing slide, by Friday, 4 pm.</p>
+      <p className={`answer ${now.answered ? "in" : ""}`} data-at="answer"><Words of={lines.ask.text} heard={saying === "ask" ? heard : undefined} /></p>
     </div>
   );
 }
@@ -86,11 +88,11 @@ function Find({ now }) {
   );
 }
 
-function Meet({ now }) {
+function Meet({ now, saying }) {
   return (
     <div className="scene on-call">
-      <div className={now.answered ? "" : "talking"}><Person eyes={[3, 2]} /><span>Priya</span></div>
-      <div className={now.answered ? "talking" : ""}><Person eyes={now.answered ? [4, -1] : [-3, 1]} /><span>You</span></div>
+      <div className={saying === "meet-priya" ? "talking" : ""}><Person eyes={[3, 2]} /><span>Priya</span></div>
+      <div className={saying === "meet-you" ? "talking" : ""}><Person eyes={now.answered ? [4, -1] : [-3, 1]} /><span>You</span></div>
       <div className={`notes ${now.notes ? "on" : ""}`} data-at="panel">
         {now.notes === 0 && <p className="offer">Take notes of this call?</p>}
         {now.notes > 0 && <p className="said"><small>Decided</small>The release moves to Friday</p>}

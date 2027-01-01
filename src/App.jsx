@@ -2,8 +2,7 @@ import { useEffect } from "react";
 import { SiteFooter, SiteHeader, useOnWindows } from "./Parts";
 import { downloadUrl, useWindowsRelease } from "./release";
 import { usePageMotion } from "./motion";
-import { KeyProvider } from "./play/key";
-import { TodayProvider } from "./play/day";
+import { show } from "./play/show";
 import { findOldPlace } from "./play/old-places";
 import Stage from "./home/Stage";
 import Live from "./home/Live";
@@ -13,19 +12,22 @@ import Private from "./home/Private";
 import Get from "./home/Get";
 import Before from "./home/Before";
 import Reminder from "./home/Reminder";
+import SoundSwitch from "./home/SoundSwitch";
 
-// The home page, top to bottom: one thing to try on each screen, all with the same key. Its words are in content.js.
+// The home page, top to bottom. It plays itself: one press on a key and Murmur shows and tells (play/show.js). What's said
+// is in play/lines.js, the other words in content.js and here.
 export default function App() {
   const windows = useWindowsRelease();
   const onWindows = useOnWindows();
   usePageMotion();
   useEffect(findOldPlace, []);
+  useEffect(() => show.listen(), []);
   const downloads = { mac: downloadUrl, windows: windows.url, onWindows };
 
   return (
-    <KeyProvider><TodayProvider>
+    <>
       <a className="skip" href="#main">Skip to content</a>
-      <SiteHeader home />
+      <SiteHeader home><SoundSwitch /></SiteHeader>
       <main id="main">
         <Stage {...downloads} />
         <Live />
@@ -37,6 +39,6 @@ export default function App() {
       </main>
       <SiteFooter current="/" />
       <Reminder />
-    </TodayProvider></KeyProvider>
+    </>
   );
 }

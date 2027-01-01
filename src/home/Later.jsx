@@ -1,5 +1,3 @@
-import { laterLine } from "../content";
-import { useToday } from "../play/day";
 import { hang, LaterPlay, laterStart, places } from "../play/later";
 import { usePlayed } from "../play/use";
 import { Key, Starling } from "./Key";
@@ -17,9 +15,8 @@ const Peg = () => (
 );
 
 export default function Later() {
-  const { keeper } = useToday();
-  const { state, el, stage, keyProps } = usePlayed("later", (show) => Object.assign(new LaterPlay(show), { keeper }), laterStart);
-  const { pinned, taken, away } = state;
+  const { state, el, stage, keyProps } = usePlayed((draw) => new LaterPlay(draw), laterStart);
+  const { pinned, taken, away, over } = state;
   return (
     <section className="to-try paper" id="later" aria-labelledby="later-title" ref={el}>
       <div className="to-try-top">
@@ -35,8 +32,8 @@ export default function Later() {
         </div>
         <div className="on-wire"><Starling load={<i className="slip"><i /><i /><i /></i>} /></div>
       </div>
-      <Key keyProps={keyProps} says={laterLine} state={state} doing={taken ? "On its way to you" : "Pegging it up"} done={pinned && !state.busy ? "Kept. Carry on, it will find you" : ""} />
-      <p className="sr-only" role="status">{pinned && !taken ? "Kept. It will find you in twenty seconds, wherever you are on this page." : ""}</p>
+      <Key keyProps={keyProps} state={state} first="later-you" done={taken ? "On its way to you" : pinned ? "Kept. Scroll on, it will find you" : "It found you"} />
+      <p className="sr-only" role="status">{over && pinned && !taken ? "Kept. It will find you in twenty seconds, wherever you are on this page." : ""}</p>
     </section>
   );
 }

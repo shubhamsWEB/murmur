@@ -66,6 +66,10 @@ kbd { font: 500 14px/1 var(--sans); display: inline-grid; place-items: center; m
 .bar > nav { display: flex; gap: 26px; margin-left: auto; font-size: 15px; }
 .bar > nav a { text-decoration: none; padding: 6px 0; }
 .bar > nav a:hover { text-decoration: underline; }
+/* The home page's voices, off and on (home/SoundSwitch.jsx). */
+.bar > .sound { width: 40px; height: 40px; margin: -4px -10px -4px -8px; display: grid; place-items: center; border-radius: 50%; animation: word 0.35s; }
+.bar > .sound svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.bar > .sound path:first-child { stroke-linejoin: round; }
 .get { background: var(--ink); color: var(--white); border-radius: 99px; padding: 10px 20px; font-size: 15px; text-decoration: none; font-weight: 500; transition: background 0.3s, color 0.3s; }
 .on-sky { color: var(--white); }
 .on-sky .get { background: var(--white); color: var(--ink); }
@@ -351,7 +355,10 @@ kbd { font: 500 14px/1 var(--sans); display: inline-grid; place-items: center; m
 }
 @media (max-width: 700px) {
   .bar > nav { display: none; }
-  .bar { justify-content: space-between; transition: color 0.3s, transform 0.3s; }
+  .bar { gap: 20px; transition: color 0.3s, transform 0.3s; }
+  .bar > .get { margin-left: auto; }
+  .bar > .sound { margin-left: auto; }
+  .bar > .sound + .get { margin-left: 0; }
   .bar.tucked:not(:focus-within) { transform: translateY(-110%); }
 }
 @media (max-width: 860px) {

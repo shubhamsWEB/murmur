@@ -1,39 +1,65 @@
 import { useEffect, useRef, useState } from "react";
-import { useToday } from "../play/day";
+import { Clock } from "../play/clock";
+import { lines } from "../play/lines";
+import { show, useShow } from "../play/show";
 import { Starling as Bird } from "../play/starling";
+import { voice } from "../play/voice";
 import { Starling } from "./Key";
 
 // The reminder asked for further up the page, finding its visitor: the starling flies in with the note to the corner of
-// the window, whatever they're looking at by then, and goes back to its wire when it's been thanked.
+// the window, whatever they're looking at by then, says it's time, and goes back to its wire.
 
 export default function Reminder() {
-  const { due, thanks, keeper } = useToday();
-  const layer = useRef(null), bird = useRef(null);
+  const { due } = useShow();
+  const layer = useRef(null), leave = useRef(() => {});
   const [open, setOpen] = useState(false);
+  const from = due?.from, here = Boolean(due && from !== null);
 
   useEffect(() => {
-    if (!due) return undefined;
-    const b = new Bird({ waits: 0.56, perch: () => { const card = b.at("lid"); return [card.x + 78, card.y + 1]; } });
-    bird.current = b;
+    if (!here) return undefined;
+    const clock = new Clock(), b = new Bird({ waits: 0.56, perch: () => { const card = b.at("lid"); return [card.x + 78, card.y + 1]; } }, clock);
+    const { loud, length } = lines["later-due"];
+    let began = null, left = false;
     b.attach(layer.current);
-    const from = due.from ?? { x: window.innerWidth * 0.53, y: -40, size: 0.5 };
     Object.assign(b, from, { settled: false, carrying: true });
-    let frame = requestAnimationFrame(function draw(time) { b.draw(time); frame = requestAnimationFrame(draw); });
-    b.toPerch(1150, due.from ? 150 : 20).then(() => { b.carrying = false; b.left = false; b.do("done"); setOpen(true); });
-    return () => { cancelAnimationFrame(frame); b.stop(); setOpen(false); };
-  }, [due]);
+    let frame = requestAnimationFrame(function draw(time) {
+      clock.tick(time);
+      if (began !== null) { const at = (clock.now - began) / 1000; b.loud = at < length ? Number(loud[Math.floor(at * 20)] ?? 0) : null; }
+      b.draw();
+      frame = requestAnimationFrame(draw);
+    });
 
-  const close = async () => {
-    setOpen(false);
-    const to = keeper.current?.home() ?? { x: window.innerWidth * 0.5, y: -60, size: 0.5 };
-    await bird.current.fly([to.x, to.y], 1000, 80, to.size);
-    thanks();
-  };
-  if (!due) return null;
+    leave.current = async () => {
+      if (left) return;
+      left = true;
+      setOpen(false);
+      const to = show.keeper?.home() ?? { x: window.innerWidth * 0.5, y: -60, size: 0.5 };
+      await b.fly([to.x, to.y], 1000, 80, to.size);
+      show.thanks();
+    };
+    (async () => {
+      const heard = voice.ready("later-due", 1200);
+      await b.toPerch(1150, from.near ? 150 : 20);
+      b.carrying = false;
+      b.left = false;
+      setOpen(true);
+      await b.stay(200);
+      voice.play(await heard);
+      began = clock.now;
+      await b.stay(length * 1000 + 200);
+      b.do("done");
+      // Nobody has to thank it: the page goes on by itself.
+      await b.stay(4200);
+      if (show.on) leave.current();
+    })();
+    return () => { cancelAnimationFrame(frame); b.stop(); setOpen(false); };
+  }, [here]);
+
+  if (!here) return null;
   return (
     <div className="reminder" ref={layer}>
       <div className={`reminder-card ${open ? "open" : ""}`} data-at="lid" role="status">
-        {open && <><p>Time to leave<br />for the station.</p><button type="button" onClick={close}>Thanks</button></>}
+        {open && <><p>Time to leave<br />for the station.</p><button type="button" onClick={() => leave.current()}>Thanks</button></>}
       </div>
       <Starling load={<i className="slip"><i /><i /><i /></i>} />
     </div>

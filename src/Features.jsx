@@ -9,7 +9,7 @@ import Speaking from "./features/Speaking";
 import { Meetings, Memory } from "./features/Knowing";
 import { Details, FilmSection, Install, OpenSource, Price, Privacy, Questions } from "./features/Terms";
 
-// Everything Murmur does, in words: what the home page shows by letting you play it, and all it leaves out.
+// Everything Murmur does, in words: what the home page shows, and all it leaves out.
 
 const contents = [["#seven", "What the key does"], ["#voice", "How it hears you"], ["#reminders", "Reminders"], ["#speaks", "Spoken answers"], ["#live", "Live mode"], ["#meetings", "Meetings"], ["#memory", "Memory"], ["#free", "Price"], ["#privacy", "Privacy"], ["#details", "Models and shortcuts"], ["#open-source", "Releases"], ["#install", "Install"], ["#questions", "Questions"]];
 
@@ -17,7 +17,7 @@ function Seven() {
   return (
     <Section id="seven" name="What the key does" labelledBy="seven-title">
       <h2 id="seven-title">One key, seven things.</h2>
-      <dl className="facts in-words">{moments.map((m) => <div key={m.id}><dt>{m.name}</dt><dd>{m.about}{m.says && !m.tap && <q>{m.says}</q>}</dd></div>)}</dl>
+      <dl className="facts in-words">{moments.map((m) => <div key={m.id}><dt>{m.name}</dt><dd>{m.about}{m.says && <q>{m.says}</q>}</dd></div>)}</dl>
     </Section>
   );
 }
@@ -53,7 +53,7 @@ export default function Features() {
           <nav className="crumbs" aria-label="Breadcrumb"><ol><li><a href={import.meta.env.BASE_URL}>Murmur</a></li><li><span aria-current="page">Everything it does</span></li></ol></nav>
           <h1 id="features-title">Everything Murmur does</h1>
           <div>
-            <p className="lede">A free, open-source voice assistant for Mac and Windows. Hold a key and talk, and it types, answers, finds and does, with its speech models on your own computer. The home page lets you try it; this page says all of it.</p>
+            <p className="lede">A free, open-source voice assistant for Mac and Windows. Hold a key and talk, and it types, answers, finds and does, with its speech models on your own computer. The home page shows it at work; this page says all of it.</p>
             <div className="buttons">{onWindows ? buttons.reverse() : buttons}</div>
             <nav className="contents" aria-label="On this page"><ul>{contents.map(([href, label]) => <li key={href}><a href={href}>{label}</a></li>)}</ul></nav>
           </div>
