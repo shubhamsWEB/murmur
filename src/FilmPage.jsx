@@ -38,7 +38,7 @@ export default function FilmPage() {
             <Film asVideo startAt={startAt} request={request} />
             {film.youtube && <p className="small"><a href={film.youtube}>Watch it on YouTube</a></p>}
           </section>
-          <p className="lede">Murmur is a free, open-source voice assistant for Mac and Windows. In the film, a small coral bird spends a day at someone’s desk. Hold a key and talk: it types in any app, and can tidy what you said. It compares two things side by side, takes notes in your meetings without showing in the screen share, and reminds you on time. It’s free, and by default your voice stays on your computer.</p>
+          <p className="lede">Murmur is a free, open-source voice assistant for Mac and Windows. In the film, a small coral bird spends a day at someone’s desk. Hold a key and talk: it types in any app, and can tidy what you said. It compares two things side by side, takes notes in your meetings, and reminds you on time. It’s free, and by default your voice stays on your computer.</p>
         </section>
 
         <Section className="part" labelledBy="chapters-title">

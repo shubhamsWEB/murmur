@@ -71,23 +71,41 @@ Elsewhere, set `VITE_SITE_URL` to the site's address.
 
 ## How it's put together
 
-Speckled paper with ruled lines, line-drawn computers, and a painted marsh behind the paper. The specks are starlings:
-they gather into a voice, the voice into a sentence, and the paper tears open on a day at the marsh, from nine in the
-morning until night.
+Speckled paper with ruled lines, line-drawn computers, and a painted marsh behind the paper. The home page plays
+itself: press a key on it once, or the space bar, and it runs from start to end, out loud. A person asks, the starling
+does it and says so. From then on every part starts when it's scrolled to. Another press pauses.
 
-- `src/App.jsx` lists the home page's sections, in order; `src/home/` holds them, and `src/content.js` their words.
-  `src/Site.jsx` picks the page for an address, `src/Guide.jsx` and `src/FilmPage.jsx` draw the others, and
+- `src/App.jsx` lists the home page's parts, in order. `src/home/` draws them, `src/play/` runs them, and their styles
+  are in `src/stage.css`.
+- `src/play/show.js` decides what plays: the press that starts it, pausing, the part that's in front of the visitor, the
+  sound switch, and the reminder that finds them later.
+- `src/play/player.js` is what every part shares: a clock that stops while it's paused (`clock.js`), the lines being said,
+  and the bird (`starling.js`), which finds its places by their `data-at` names, so the same play runs on a phone. Each
+  part's own story is its `play()`: `director.js` and `plays.js` for the first screen, then `live.js`, `later.js`,
+  `languages.js` and `privacy.js`.
+- What's said is in `src/play/lines.js`, with the second each word starts and how loud it is, for the words on the key,
+  its bars and the bird's beak. The recordings are in `public/media/say/`, one for each line: change a line in both.
+  Murmur speaks in its own voice (`murmur-engine voice-service` in the app repo); the person is Sarvam's Deven and Priya
+  its Zarina, both Bulbul v4. `src/play/voice.js` plays them.
+- If a recording doesn't come, or the sound is off, the show runs the same with its words on the key. With less motion
+  asked for, the bird is simply where it was going. Without JavaScript each part shows how it starts.
+- `public/art/starling/` has the bird's four moves, the app's own (`shell/starling` in the app repo), ten frames to a
+  row, and `bird-talk.webp`: the first ten frames of it waiting, with the beak open a little, more and wide. Change them
+  when the app's change.
+- `src/Features.jsx` is `/features/`, all of it in words, with its sections in `src/features/`. Addresses given out
+  before the home page played itself (`/#meetings` and so on) go there: `src/play/old-places.js`.
+- `src/Site.jsx` picks the page for an address, `src/Guide.jsx` and `src/FilmPage.jsx` draw the others, and
   `src/Parts.jsx` holds what every page shares.
-- `src/motion.js` holds all scroll motion. It writes a few numbers (`--page`, `--lift`, `--drawn`, `--grown`) for
-  `src/styles.css` to move things by. `index.html` puts `moving` on `<html>` before the page is drawn; without it
-  (less motion asked for, or no JavaScript) nothing is pinned and every scene is laid out in full.
-- `src/flocks.js` draws the starlings and the stars on canvases. `src/marsh.js` paints the marsh on the day's canvas:
-  as pictures of their own its layers needed more memory than Chrome gives a page, and blocks of them went missing.
-- `src/home/Orb.jsx` is the app's own Live orb: the same layers, colours, sizes and speeds as `LiveBar.swift` and
-  `TaskCursor.swift` in the app repo, where 1em is one of the app's points. Change it when the app's changes.
+- `src/motion.js` holds the scroll motion. It writes a few numbers (`--drawn`, `--grown`) on the parts they're for, and
+  `src/styles.css` moves things by them. Never on `<html>`: that styles the whole page again on every frame, and
+  scrolling stutters. It also fetches each painting two and a half screens ahead. `index.html` puts `moving` on `<html>`
+  before the page is drawn; without it (less motion asked for, or no JavaScript) nothing is pinned and every scene is
+  laid out in full.
+- `src/flocks.js` draws the starlings that gather into a voice (`/features/`), the flock at dusk and the stars in the
+  footer, on canvases.
 - `src/schedule.js` reads "every weekday at 9:30, open my calendar" for the list visitors can try.
-- `public/art/` is the marsh in layers, at dawn, day and dusk, painted by `scripts/marsh.c`. It writes raw RGBA,
-  2400 by 1350, which is then saved as WebP.
+- `public/art/` is the marsh, painted by `scripts/marsh.c`, which writes it in layers of raw RGBA, 2400 by 1350. The day
+  is saved as one WebP; dusk keeps its layers, so that the night and its stars can come between them in the footer.
 - `src/releases.js` is the "Recent releases" list. Add a line when you publish a release.
 - `src/release.js` holds the download links and fetches the latest release's version and size.
 - `public/og.png` is the picture in link previews, 1200 by 630.

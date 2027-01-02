@@ -1,52 +1,44 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import { SiteFooter, SiteHeader, useOnWindows } from "./Parts";
-import { downloadUrl, useRelease, useWindowsRelease } from "./release";
-import { useRecentReleases } from "./releases";
+import { downloadUrl, useWindowsRelease } from "./release";
 import { usePageMotion } from "./motion";
-import Flight from "./home/Flight";
-import Day from "./home/Day";
-import { Live, OnScreen, Schedules, Seven } from "./home/Doing";
-import Speaking from "./home/Speaking";
-import { Languages, Meetings, Memory } from "./home/Knowing";
-import { Details, FilmSection, Install, OpenSource, Price, Privacy, Questions } from "./home/Terms";
+import { show } from "./play/show";
+import { findOldPlace } from "./play/old-places";
+import Stage from "./home/Stage";
+import Live from "./home/Live";
+import Later from "./home/Later";
+import Languages from "./home/Languages";
+import Private from "./home/Private";
+import Get from "./home/Get";
+import Before from "./home/Before";
+import Reminder from "./home/Reminder";
+import SoundSwitch from "./home/SoundSwitch";
 
-// The home page, top to bottom. Its words are in content.js, and everything that moves with the scroll in motion.js.
+// The home page, top to bottom. It plays itself: one press on a key and Murmur shows and tells (play/show.js). What's said
+// is in play/lines.js, the other words in content.js and here.
 export default function App() {
-  const { sizeText: macSize } = useRelease();
   const windows = useWindowsRelease();
   const onWindows = useOnWindows();
-  const releases = useRecentReleases();
-  const [hour, setHour] = useState(-1);
-  const [act, setAct] = useState(0);
-  usePageMotion({ onHour: setHour, onAct: setAct });
-  const downloads = { mac: downloadUrl, windows: windows.url, macSize, windowsSize: windows.sizeText, onWindows };
+  usePageMotion();
+  useEffect(findOldPlace, []);
+  useEffect(() => show.listen(), []);
+  const downloads = { mac: downloadUrl, windows: windows.url, onWindows };
 
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <SiteHeader home />
+      <SiteHeader home><SoundSwitch /></SiteHeader>
       <main id="main">
-        <Flight mac={downloads.mac} windows={downloads.windows} onWindows={onWindows} />
-        <Day hour={hour} />
-        <div className="over">
-          <Seven act={act} />
-          <Schedules />
-          <OnScreen />
-          <Speaking />
-          <Live />
-          <Meetings />
-          <Memory />
-          <Languages />
-          <FilmSection />
-          <Price />
-          <Privacy />
-          <Details />
-          <OpenSource releases={releases} />
-          <Install {...downloads} />
-          <Questions macSize={macSize} windowsSize={windows.sizeText} />
-        </div>
+        <Stage {...downloads} />
+        <Live />
+        <Later />
+        <Languages />
+        <Private />
+        <Get {...downloads} />
+        <Before />
       </main>
       <SiteFooter current="/" />
+      <Reminder />
     </>
   );
 }

@@ -13,7 +13,7 @@ const lines = [
   ["1.9.11", "16 Dec 2026", "Commands check their own work: screenshots saved as files with private details covered, files attached through a page’s own button, dialogs read before anything is chosen, and your own click takes back control. On Windows, Murmur now reads the screen and clicks."],
   ["1.9.0", "23 Nov 2026", "Tap to write: one tap of the key in a text box and Murmur writes the reply, never sending it. A tour of the app, and memory kept as a page for each person and project, shared with your AI apps. On the Mac."],
   ["1.8.1", "21 Nov 2026", "Fix grammar: an optional switch that corrects the grammar of what you dictate, and nothing else."],
-  ["1.8.0", "19 Nov 2026", "Meeting notes: Murmur listens to your call, keeps notes and drafts answers you can read out, hidden from screen sharing. Sarvam for Indian languages, and commands that learn from their mistakes. On Mac and Windows."],
+  ["1.8.0", "19 Nov 2026", "Meeting notes: Murmur listens to your call, keeps notes and drafts answers you can read out. Sarvam for Indian languages, and commands that learn from their mistakes. On Mac and Windows."],
   ["1.7.5", "13 Nov 2026", "The microphone starts after you switch, from EarPods to AirPods or back, without quitting Murmur."],
   ["1.7.4", "12 Nov 2026", "Murmur sets your microphone level, so a microphone turned down too far no longer makes dictation mishear you."],
   ["1.7.3", "11 Nov 2026", "Your day: clicking the morning brief or evening wrap-up opens everything behind it, from what needs you to what you worked on, session by session."],

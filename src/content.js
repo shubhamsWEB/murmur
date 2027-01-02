@@ -1,20 +1,52 @@
-import { isOut } from "./release";
+import { isOut, repo } from "./release";
+
+export const github = `https://github.com/${repo}`;
 
 // The page's words, kept apart from its layout. Every example uses made-up names.
 
-// The bar's links on the home page.
-export const links = [["#day", "A day with it"], ["#features", "Features"], ["#reminders", "Reminders"], ["#meetings", "Meetings"], ["#privacy", "Privacy"], ["#open-source", "Open source"]];
+// The bar's links: a page, a place on the home page, and GitHub.
+export const links = [["/features/", "Features"], ["#privacy", "Privacy"], [github, "GitHub"]];
 
-// What the one key does, in the hero (the headline's last word and the Mac beside it) and in the pinned list. The
-// little scenes are in home/Acts.jsx, in this order.
-export const acts = [
-  { id: "write", name: "Write", word: "typed.", label: "You say", said: "Running ten minutes late, start without me.", app: "Slack", pill: "Typed into Slack", text: "Your words go in where the cursor is, in any app. Most people talk about three times faster than they type." },
-  { id: "reply", name: "Reply", word: "written.", label: "You jot a note, then tap fn", said: "yes but after 5", app: "Mail", pill: "Written, not sent", text: "Click in a reply box and tap the key once. Murmur reads the conversation and writes your answer. You send it. On the Mac." },
-  { id: "ask", name: "Ask", word: "answered.", label: "You say", said: "What does this email want from me, and by when?", app: "Mail", pill: "Read from your screen", text: "It reads what’s in front of you, right to the end, and answers beside your work." },
-  { id: "do", name: "Do", word: "done.", label: "You say", said: "Send my resume to Arjun on WhatsApp.", app: "WhatsApp", pill: "Waiting for your yes", text: "It opens apps, clicks, types and fills in forms, and checks its own work. It asks before it sends, deletes or pays." },
-  { id: "find", name: "Find", word: "found.", label: "You say", said: "My cat on the blue sofa.", app: "Murmur", pill: "3 matches", text: "Describe a file the way you remember it. It searches inside documents, recordings and photos, in folders you choose." },
-  { id: "meet", name: "Meet", word: "noted.", label: "On your call, Priya asks", said: "How would you rate-limit the public API?", app: "Zoom", pill: "Only you can see this", text: "It takes the notes and drafts an answer when someone asks you something. No bot joins the call." },
-  { id: "remember", name: "Remember", word: "remembered.", label: "You say", said: "When’s my flight?", app: "Murmur", pill: "From your booking email", text: "People, promises and plans, from the apps you turn on. On the Mac." },
+// What the key does. The home page shows the ones with a `word`, which ends its headline (home/Stage.jsx and Scenes.jsx draw
+// them, play/plays.js runs them, and what's said in them is in play/lines.js). `about` is the whole of it in words, with
+// something you might say (Features.jsx).
+export const moments = [
+  { id: "type", name: "Type", word: "typed.", says: "Paneer roll please, no onions.",
+    about: "Your words go in where the cursor is, in any app. Most people talk about three times faster than they type." },
+  { id: "reply", name: "Reply",
+    about: "Click in a reply box and tap the key once. Murmur reads the conversation and writes your answer. You send it. On the Mac." },
+  { id: "ask", name: "Ask", word: "answered.", says: "What does this want from me?",
+    about: "It reads what’s in front of you, right to the end, and answers beside your work." },
+  { id: "do", name: "Do", word: "done.", says: "Send my latest resume to Arjun on WhatsApp.",
+    about: "It opens apps, clicks, types and fills in forms, and checks its own work. It asks before it pays or deletes, and before it sends anything you didn’t ask for." },
+  { id: "find", name: "Find", word: "found.", says: "My cat on the blue sofa.",
+    about: "Describe a file the way you remember it. It searches inside documents, recordings and photos, in folders you choose." },
+  { id: "meet", name: "Meet", word: "noted.",
+    about: "It takes the notes and drafts an answer when someone asks you something. No bot joins the call." },
+  { id: "remember", name: "Remember", word: "remembered.", says: "What did I promise this week?",
+    about: "People, promises and plans, from the apps you turn on. On the Mac." },
+];
+
+// What's on the screen in them: the mail (the second part of a line is what Murmur stops at), the folder, and what was
+// promised, where.
+export const longMail = [
+  "Hi,",
+  "Hope you’re well. Hope the move went well, and that the plants made it.",
+  "Please thank your mother for the pickle. It is gone.",
+  ["Anyway. ", "Please add the new pricing slide", ", the one we talked about by the lift."],
+  "The office has a new coffee machine. Nobody has worked it out. There is a sign-up sheet.",
+  ["Also, could I have the deck ", "by Friday, 4 pm", ", so I can share it with finance?"],
+  "My cousin is getting married in March, in case I forget to mention it again.",
+  "We’ve had rain here at last. We have now had plenty of it.",
+  "No rush on the rest. I think that was the rest.",
+  "Warmly, Priya",
+  "P.S. The lift is out again.",
+];
+export const resumes = ["Resume.pdf", "Resume final.pdf", "Resume FINAL use this.pdf", "Resume 2026.pdf"];
+export const promises = [
+  ["“I’ll get you the deck by Friday”", "Slack", "Priya, Monday"],
+  ["“I’ll look at it tonight”", "GitHub", "Arjun’s pull request, Tuesday"],
+  ["“I’ll call you back tomorrow”", "Mail", "The accountant, Tuesday"],
 ];
 
 // How speech becomes text, as the flock shows it (home/Flight.jsx).
@@ -23,19 +55,6 @@ export const hearing = [
   ["Your voice, heard by a model on your own computer."],
   ["The “um” goes, and so does the time you changed.", "With AI cleanup on. It’s off until you want it."],
   ["Typed where your cursor is, in any app."],
-];
-
-// A day with Murmur: the hour, what's said, what happens, and the version it's new in. The pictures are in
-// home/Day.jsx, in this order.
-export const day = [
-  ["9:00", "Every weekday at 9, open my dashboard.", "You said it once, last week. It’s open when you sit down.", "1.11"],
-  ["10:20", "yes but after 5", "You jot a note in the reply box and tap the key. The note becomes the message."],
-  ["11:30", "Compare these two flats.", "It opens them side by side and marks what differs.", "1.11"],
-  ["11:32", "Now the same for the one in Indiranagar.", "A follow-up needs no explaining. It knows what “the same” means.", "1.11"],
-  ["15:00", "How would you rate-limit the public API?", "Priya asks you on the call. The answer is beside it, and only you can see it."],
-  ["17:40", "Remind me in 20 minutes to leave for the station.", "Said while your hands are full. It turns up on time.", "1.11"],
-  ["18:30", "Call Papa on WhatsApp.", "It opens the right chat, checks the name, and starts the call."],
-  ["21:00", "What did I do today?", "It adds up your day from the windows you worked in, if you let it."],
 ];
 
 export const scheduleExamples = ["Remind me in 20 minutes to leave for the station", "Every weekday at 9:30, open my calendar", "Tomorrow at 8 am, summarise my unread emails", "Every hour, remind me to stretch"];
@@ -68,7 +87,7 @@ export const settingAsks = [
   { said: "Bolna band karo", id: "speak", to: "Off", reply: quiet, already },
 ];
 
-// Live mode, as the app shows it (home/Mascot.jsx draws the starling): what the bird does, its caption, and what each
+// Live mode, in words (Features.jsx): what the bird does, its caption, and what each
 // means. `ask` is the card that comes up when a task waits for you.
 export const live = [
   { look: "listening", name: "Listening", text: "It leans in, with rings at its feet.", caption: "Compare these two flats", bars: true },
@@ -102,17 +121,13 @@ export const memoryExamples = [
 ];
 export const memoryApps = ["Claude Code", "Claude Desktop", "Cursor", "Codex", "VS Code", "Windsurf", "Gemini CLI", "LM Studio", "Cline"];
 
-// [the language, something said in it, its code, where it's recognised]
-const european = "One of 25 European languages, on your computer";
+// Languages, played (home/Languages.jsx). `says`: something said in it. `guess`: what a keyboard's autocorrect makes of
+// the same sounds, word for word, so that each word can be put right.
 export const languages = [
-  ["Hinglish", "kal meeting 5 baje rakhte hain", "hi-Latn", "Typed in English letters, on your computer"],
-  ["English", "Running ten minutes late, start without me.", "en", "On your computer"],
-  ["Français", "Je serai là dans dix minutes.", "fr", european],
-  ["Deutsch", "Ich schicke dir die Folien heute Abend.", "de", european],
-  ["Español", "¿Podemos moverlo al jueves?", "es", european],
-  ["Italiano", "Posso chiamarti dopo pranzo?", "it", european],
-  ["Polski", "Wyślę ci plik za chwilę.", "pl", european],
-  ["हिन्दी", "मैं दस मिनट में पहुँच रहा हूँ।", "hi", "Hindi and 20 more Indian languages, online through Sarvam"],
+  { name: "Hinglish", english: "Hinglish", lang: "hi-Latn", says: "kal meeting 5 baje rakhte hain", guess: "Cal meeting 5 badge rather gain" },
+  { name: "हिन्दी", english: "Hindi", lang: "hi", says: "मैं दस मिनट में पहुँच रहा हूँ।", guess: "Main dad minute mine punch Tahoe moon." },
+  { name: "Français", english: "French", lang: "fr", says: "Je serai là dans dix minutes.", guess: "He serial la Dan’s fix minutes." },
+  { name: "Deutsch", english: "German", lang: "de", says: "Ich schicke dir die Folien heute Abend.", guess: "Itch chicken dirt die foliage haute amend." },
 ];
 
 // What the same things cost elsewhere, a month, each from its own site (guides.js has the full comparisons, dated).
@@ -171,9 +186,9 @@ export const parity = [
   ["Read the screen, click and scroll for you", true, "Read and click"],
   ["Memory: people, promises, plans", true, false],
   ["Meeting notes and live answers", true, true],
-  ["Hidden from screen sharing", true, true],
+  ["Kept out of screen sharing", "Most apps", true],
   ["Send messages and files in your chats", true, false],
-  ["Murmur’s own models", true, "Murmur Cleanup"],
+  ["Murmur’s own models", true, true],
   ["Reminders and scheduled tasks", true, false],
   ["Live mode", true, false],
   ["Answers read out loud", true, "English, and Hindi with a Sarvam key"],
@@ -183,12 +198,22 @@ export const parity = [
   ["Updates itself", true, true],
 ];
 
+// The home page's few questions (home/Before.jsx). All of them are on the features page.
+export const beforeYouAsk = [
+  ["Is it dictation, or an assistant?", "Both. It’s voice typing for every app, and the same key asks about your screen, finds your files, does jobs across your apps and takes meeting notes."],
+  ["Is it free?", "Yes. There’s no word limit and no account to make, and the code is open, under the MIT licence. Murmur Cloud is optional, and it’s the one part with a sign-in."],
+  ["Does it listen all the time?", "No. It hears you while you hold the key, in Live mode, and in a meeting you asked it to note. The microphone goes off a minute after you stop."],
+  ["Will it send or pay for things on its own?", "If you ask it to send something, it sends it. It asks before it pays, before it deletes, and before it sends anything you didn’t ask for."],
+  ["What works on Windows?", "Typing, questions, finding files, meeting notes and everyday commands. Replies, sending in chats, memory, reminders and Live are on the Mac for now."],
+  ["What does my computer need?", "A Mac with Apple silicon and macOS 14 or later, or a PC with 64-bit Windows 10 or 11."],
+];
+
 export const questions = (macSize, windowsSize) => [
   ["What is Murmur?", "Murmur is a free, open-source voice assistant for Mac and Windows. Hold a key and talk, and it types what you say in any app. It also answers questions about your screen, finds your files by what’s in them, carries out whole jobs across your apps and, on a Mac, remembers your work. Its speech models run on your own computer."],
   ["Is Murmur a free alternative to Wispr Flow?", "Yes. Like Wispr Flow, you hold a key, talk, and it’s typed in any app. Murmur is free with no word limit, its source is open, and your speech is turned into text on your own computer rather than in the cloud. Murmur has no phone app."],
   ["Does Murmur take meeting notes?", "Yes, on Mac and Windows. Murmur listens to your Zoom, Teams or Meet call and your microphone, writes down what’s said, and keeps notes: decisions, who does what, and the details. No bot joins the call. The notes and transcript are saved to your Documents folder when the call ends."],
-  ["Can other people see Murmur when I share my screen?", "No. Murmur’s meeting panel is left out of shared screens and recordings, and its other windows are too unless you turn that off. Tell the people you meet that you’re taking notes; in many places the law asks you to."],
-  ["Is Murmur a free alternative to Cluely?", "Yes. Like Cluely, Murmur drafts answers during a call and takes the notes, in a panel that’s hidden from screen sharing. Murmur is free, open source, and works on Windows as well as the Mac. You choose the AI: a model on your computer, Murmur Cloud, or your own Claude, OpenAI or Sarvam key."],
+  ["Can other people see Murmur when I share my screen?", "Usually not. Murmur’s windows ask to be left out of shared screens and recordings. On Windows that works. On macOS 15 and later some apps can still show them, so Murmur checks when a meeting starts and tells you. Tell the people you meet that you’re taking notes; in many places the law asks you to."],
+  ["Is Murmur a free alternative to Cluely?", "Yes. Like Cluely, Murmur drafts answers during a call and takes the notes, in a panel kept out of screen sharing. Murmur is free, open source, and works on Windows as well as the Mac. You choose the AI: a model on your computer, Murmur Cloud, or your own Claude, OpenAI or Sarvam key."],
   ["Does Murmur listen all the time?", "No. Only while you hold the key, or after you double-tap it for hands-free, until you tap again. Esc cancels. Live mode listens while it’s on. Meeting notes listen from when you start them until the call ends."],
   ["Does Murmur record my screen?", "No video, ever, and only if you turn on Remember what I work on. Then Murmur reads the text of the window you’re working in when it changes, and takes a small picture only when a window has little text. Pictures are deleted once they’re read. It never reads password managers, private windows or password fields, and you can add any app or site to Never read."],
   ["What does Murmur remember, and can I make it forget?", "People, organisations, projects, conversations and whose turn it is to reply, what’s coming up, and what you promised or are owed, each with where it came from. Things fade unless they come up again. Forget one line, a person, everything from your screen, or all of it, from the Memory page. Memory is on the Mac for now."],

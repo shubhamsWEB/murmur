@@ -1,5 +1,5 @@
 import { Check, DownloadButton, Section, SiteFooter, SiteHeader, useOnWindows } from "./Parts";
-import { Answers } from "./home/Terms";
+import { Answers } from "./features/Terms";
 import { downloadUrl, useWindowsRelease } from "./release";
 import { usePageMotion } from "./motion";
 import { models, parity } from "./content";

@@ -3,7 +3,7 @@
 export const film = {
   path: "/film/",
   title: "Murmur film: voice typing, reminders, meeting notes and more",
-  description: "Watch a day with Murmur in 70 seconds: voice typing in any app, Hindi and English mixed, two flats compared, meeting notes only you can see, and a reminder that comes on time.",
+  description: "Watch a day with Murmur in 70 seconds: voice typing in any app, Hindi and English mixed, two flats compared, meeting notes with an answer ready, and a reminder that comes on time.",
   name: "Murmur: say it, and it’s typed",
   duration: 70,
   uploaded: "2026-12-23T18:00:00+05:30",
@@ -17,7 +17,7 @@ export const chapters = [
   [7, 15, "Say it, and it’s typed", "Hold one key and talk: “Running ten minutes late, start without me!” is typed for you, in any app."],
   [15, 24, "Changed your mind?", "With AI cleanup on, the “um” and the time you corrected are taken out. Hindi and English can be mixed."],
   [24, 33, "Compares for you", "On a Mac: two flats side by side, with the differences marked."],
-  [33, 43, "Meeting notes", "Notes taken on a call, an answer ready when you’re asked, and only you can see it."],
+  [33, 43, "Meeting notes", "Notes taken on a call, and an answer ready when you’re asked."],
   [43, 53, "Reminds you", "On a Mac: “Remind me at six to call Papa”, and at six it does."],
   [53, 62, "Private", "The lid closes and the bird goes to sleep. Your voice can stay on your computer."],
   [62, 70, "Free and open source", "For Mac and Windows, at usemurmur.org."],
