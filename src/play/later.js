@@ -77,23 +77,25 @@ export class LaterPlay extends Player {
     await this.stay(300);
   }
 
-  /** It's time. If anyone's watching the wire, the bird takes the note down and sets off from there. */
+  /** It's time. If anyone's watching the wire and the bird is there, it takes the note down and sets off from there. */
   async take() {
     const { bird } = this;
     this.began = 0;
-    if (!this.watched) { this.draw({ taken: true, away: true }); return null; }
+    if (!this.watched || !(show.company?.at(this) ?? true)) { this.draw({ taken: true, away: true }); return null; }
     await bird.fly(this.on(places.due), 620, 60);
     bird.carrying = true;
     this.draw({ taken: true });
     this.bump(8);
     await this.wait(200);
     this.draw({ away: true });
-    return this.seenFrom(bird.x, bird.y);
+    return bird.seen;
   }
-  /** A place on the stage, as seen in the window. */
-  seenFrom(x, y) { const { left, top } = this.stage.getBoundingClientRect(); return { x: left + x, y: top + y, size: this.bird.size }; }
   /** Where it goes home to, if the wire is in sight. */
-  home() { return this.watched ? this.seenFrom(...this.bird.perch) : null; }
+  home() {
+    if (!this.watched) return null;
+    [this.bird.x, this.bird.y] = this.bird.perch;
+    return this.bird.seen;
+  }
   back() {
     const { bird } = this;
     Object.assign(bird, { carrying: false, settled: true, left: false });

@@ -11,6 +11,7 @@ import Languages from "./home/Languages";
 import Private from "./home/Private";
 import Get from "./home/Get";
 import Before from "./home/Before";
+import Along from "./home/Along";
 import Reminder from "./home/Reminder";
 import SoundSwitch from "./home/SoundSwitch";
 
@@ -38,6 +39,7 @@ export default function App() {
         <Before />
       </main>
       <SiteFooter current="/" />
+      <Along />
       <Reminder />
     </>
   );
