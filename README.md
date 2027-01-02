@@ -78,7 +78,7 @@ morning until night.
 - `src/App.jsx` lists the home page's sections, in order; `src/home/` holds them, and `src/content.js` their words.
   `src/Site.jsx` picks the page for an address, `src/Guide.jsx` and `src/FilmPage.jsx` draw the others, and
   `src/Parts.jsx` holds what every page shares.
-- `src/motion.js` holds all scroll motion. It writes a few numbers (`--page`, `--lift`, `--drawn`, `--grown`) for
+- `src/motion.js` holds all scroll motion. It writes a few numbers (`--lift`, `--drawn`, `--grown`) for
   `src/styles.css` to move things by. `index.html` puts `moving` on `<html>` before the page is drawn; without it
   (less motion asked for, or no JavaScript) nothing is pinned and every scene is laid out in full.
 - `src/flocks.js` draws the starlings and the stars on canvases. `src/marsh.js` paints the marsh on the day's canvas:

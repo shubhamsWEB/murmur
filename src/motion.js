@@ -49,6 +49,7 @@ export function usePageMotion({ onHour, onAct } = {}) {
     const $$ = (selector) => [...document.querySelectorAll(selector)];
 
     const bar = $(".bar");
+    const line = $(".progress");
     const flight = $(".flight");
     const voice = $(".voice");
     const marsh = $(".day");
@@ -70,12 +71,15 @@ export function usePageMotion({ onHour, onAct } = {}) {
     let hour = null;
     let act = null;
     let width = window.innerWidth;
+    let read = "";
 
     const tick = (now) => {
       const vh = window.innerHeight;
       const time = still ? 8 : now / 1000;
       const scrolled = window.scrollY;
-      root.style.setProperty("--page", clamp(scrolled / Math.max(1, root.scrollHeight - vh)).toFixed(4));
+      // Written on the line itself: a number on <html> would have the whole page styled again on every frame.
+      const along = clamp(scrolled / Math.max(1, root.scrollHeight - vh)).toFixed(4);
+      if (line && along !== read) { read = along; line.style.transform = `scaleX(${along})`; }
 
       if (flight && onScreen(flight.getBoundingClientRect())) {
         flocks.voice?.draw(clamp(scrolled / vh), still ? 0.95 : clamp(pinned(voice)), time, !still);
