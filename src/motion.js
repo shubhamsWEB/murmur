@@ -50,6 +50,7 @@ export function usePageMotion({ onHour, onAct } = {}) {
 
     const bar = $(".bar");
     const line = $(".progress");
+    const drifting = $$(".hero-copy, .hero-mac");
     const flight = $(".flight");
     const voice = $(".voice");
     const marsh = $(".day");
@@ -84,7 +85,8 @@ export function usePageMotion({ onHour, onAct } = {}) {
       if (flight && onScreen(flight.getBoundingClientRect())) {
         flocks.voice?.draw(clamp(scrolled / vh), still ? 0.95 : clamp(pinned(voice)), time, !still);
         if (!still) {
-          root.style.setProperty("--lift", Math.min(scrolled, vh * 1.2).toFixed(0));
+          const lift = Math.min(scrolled, vh * 1.2).toFixed(0);
+          for (const el of drifting) el.style.setProperty("--lift", lift);
           const p = pinned(voice);
           voice.dataset.step = p < 0.3 ? 0 : p < 0.52 ? 1 : p < 0.76 ? 2 : 3;
         }
