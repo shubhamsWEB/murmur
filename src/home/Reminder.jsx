@@ -6,8 +6,8 @@ import { Starling as Bird } from "../play/starling";
 import { voice } from "../play/voice";
 import { Starling } from "./Key";
 
-// The reminder asked for further up the page, finding its visitor: the starling flies in with the note to the corner of
-// the window, whatever they're looking at by then, says it's time, and goes back to its wire.
+// The reminder asked for further up the page, finding its visitor: the starling brings the note to the corner of the
+// window, whatever they're looking at by then, says it's time, and comes along again (play/along.js).
 
 export default function Reminder() {
   const { due } = useShow();
@@ -21,7 +21,8 @@ export default function Reminder() {
     const { loud, length } = lines["later-due"];
     let began = null, left = false;
     b.attach(layer.current);
-    Object.assign(b, from, { settled: false, carrying: true });
+    Object.assign(b, from, { size: from.size / b.zoom, settled: false, carrying: true });
+    b.draw();
     let frame = requestAnimationFrame(function draw(time) {
       clock.tick(time);
       if (began !== null) { const at = (clock.now - began) / 1000; b.loud = at < length ? Number(loud[Math.floor(at * 20)] ?? 0) : null; }
@@ -33,8 +34,9 @@ export default function Reminder() {
       if (left) return;
       left = true;
       setOpen(false);
+      if (show.company) { show.thanks(b.seen); return; }
       const to = show.keeper?.home() ?? { x: window.innerWidth * 0.5, y: -60, size: 0.5 };
-      await b.fly([to.x, to.y], 1000, 80, to.size);
+      await b.fly([to.x, to.y], 1000, 80, to.size / b.zoom);
       show.thanks();
     };
     (async () => {

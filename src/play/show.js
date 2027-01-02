@@ -1,4 +1,5 @@
 import { useEffect, useReducer } from "react";
+import { flushSync } from "react-dom";
 import { voice } from "./voice";
 
 // The page plays itself. Press once, on a key or with the space bar, and that part runs from start to end, out loud, with
@@ -20,6 +21,7 @@ class Show {
       sound: true,
       front: null, since: 0,
       due: null, keeper: null, timer: 0,   // the reminder (later.js, home/Reminder.jsx)
+      company: null,    // the starling, which comes along (along.js)
       watchers: new Set(),
     });
   }
@@ -75,7 +77,8 @@ class Show {
     if (front !== this.front) { this.front = front; this.since = time; }
     if (!this.on || this.due || time - this.since < SETTLED) return;
     if (this.now && this.now !== front && this.fills(this.now) < 0.4) { this.now.rest(); this.now = null; this.tell(); }
-    if (!this.now && front && !front.state.over) this.play(front);
+    // The starling gets there first.
+    if (!this.now && front && !front.state.over && (!this.company || this.company.at(front) || time - this.since > 2400)) this.play(front);
   }
 
   /** The space bar, M for the sound, and no playing to a page nobody is looking at. */
@@ -122,14 +125,22 @@ class Show {
     const ring = async () => {
       if (document.hidden || (this.now && this.on)) { this.timer = setTimeout(ring, 250); return; }
       this.due = { from: null };   // nothing else starts meanwhile
-      const near = await keeper.take();
-      this.due = { from: near ? { ...near, near: true } : { x: window.innerWidth * 0.53, y: -40, size: 0.5 } };
-      this.tell();
+      if (this.company) this.company.lent = true;   // and the starling goes nowhere else
+      const near = await keeper.take(), from = this.company?.lend() ?? near;
+      this.due = { from: from ? { ...from, near: true } : { x: window.innerWidth * 0.53, y: -40, size: 0.5 } };
+      flushSync(() => this.tell());   // at once, or it'd be gone for a moment
     };
     this.timer = setTimeout(ring, ms);
   }
   forget() { clearTimeout(this.timer); }
-  thanks() { this.due = null; this.keeper?.back(); this.since = performance.now(); this.tell(); }
+  /** The note was read. `at`: where the starling goes on from. */
+  thanks(at) {
+    this.due = null;
+    this.keeper?.back();
+    if (at) this.company?.back(at);
+    this.since = performance.now();
+    this.tell();
+  }
 }
 
 export const show = new Show();

@@ -73,7 +73,8 @@ Elsewhere, set `VITE_SITE_URL` to the site's address.
 
 Speckled paper with ruled lines, line-drawn computers, and a painted marsh behind the paper. The home page plays
 itself: press a key on it once, or the space bar, and it runs from start to end, out loud. A person asks, the starling
-does it and says so. From then on every part starts when it's scrolled to. Another press pauses.
+does it and says so. From then on every part starts when it's scrolled to. Another press pauses. There's one starling, and
+it comes along: scroll on, and it flies to the next part.
 
 - `src/App.jsx` lists the home page's parts, in order. `src/home/` draws them, `src/play/` runs them, and their styles
   are in `src/stage.css`.
@@ -83,15 +84,22 @@ does it and says so. From then on every part starts when it's scrolled to. Anoth
   and the bird (`starling.js`), which finds its places by their `data-at` names, so the same play runs on a phone. Each
   part's own story is its `play()`: `director.js` and `plays.js` for the first screen, then `live.js`, `later.js`,
   `languages.js` and `privacy.js`.
+- `src/play/along.js` is the starling's way down the page. Every part has a bird to play with, and only the one where the
+  starling is shows. In between it flies over the page, and keeps up with a visitor who scrolls too fast for it to land. On
+  the way it may sit on a key, on torn paper, on a line or on a headline's tall letters: `src/home/Along.jsx` has the list.
+  Nothing on it may put the starling in front of words, in any size of window. A part starts once it's there. The reminder
+  borrows it.
 - What's said is in `src/play/lines.js`, with the second each word starts and how loud it is, for the words on the key,
   its bars and the bird's beak. The recordings are in `public/media/say/`, one for each line: change a line in both.
   Murmur speaks in its own voice (`murmur-engine voice-service` in the app repo); the person is Sarvam's Deven and Priya
   its Zarina, both Bulbul v4. `src/play/voice.js` plays them.
 - If a recording doesn't come, or the sound is off, the show runs the same with its words on the key. With less motion
-  asked for, the bird is simply where it was going. Without JavaScript each part shows how it starts.
-- `public/art/starling/` has the bird's four moves, the app's own (`shell/starling` in the app repo), ten frames to a
-  row, and `bird-talk.webp`: the first ten frames of it waiting, with the beak open a little, more and wide. Change them
-  when the app's change.
+  asked for, every part has its own bird, which is simply where it was going. Without JavaScript each part shows how it
+  starts.
+- `public/art/starling/` has the bird's pictures, ten to a row: its four moves, the app's own (`shell/starling` in the app
+  repo); `bird-talk.webp`, the first ten frames of it waiting with the beak open a little, more and wide; and
+  `bird-fly.webp`, one beat of its wings in ten frames, then gliding, coming down, leaving and arriving. They're drawn from
+  the app's 3D model, which got its wings for this. Change them when the app's change.
 - `src/Features.jsx` is `/features/`, all of it in words, with its sections in `src/features/`. Addresses given out
   before the home page played itself (`/#meetings` and so on) go there: `src/play/old-places.js`.
 - `src/Site.jsx` picks the page for an address, `src/Guide.jsx` and `src/FilmPage.jsx` draw the others, and

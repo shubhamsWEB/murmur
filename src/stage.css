@@ -58,6 +58,11 @@
 .bird-listen .moves-listen { background-image: url(/art/starling/bird-listen.webp); }
 .bird-think .moves-think { background-image: url(/art/starling/bird-think.webp); }
 .bird-done .moves-done { background-image: url(/art/starling/bird-done.webp); }
+.sprite .moves-fly { left: -24px; right: auto; width: 252px; background-size: 2520px auto; }
+.bird-fly .moves-fly { background-image: url(/art/starling/bird-fly.webp); }
+/* On its way from one part to the next (play/along.js): over the page, or in the window when that goes by too fast. */
+.along { position: absolute; left: 0; top: 0; z-index: 45; width: 0; height: 0; pointer-events: none; }
+.along.in-window { position: fixed; }
 .sprite-shade { position: absolute; left: -28px; top: -6px; z-index: 29; width: 56px; height: 11px; border-radius: 50%; background: rgba(23, 22, 20, 0.3); filter: blur(4px); opacity: 0; pointer-events: none; }
 .sprite-load { position: absolute; left: 0; top: 0; z-index: 31; width: 52px; opacity: 0; pointer-events: none; }
 
