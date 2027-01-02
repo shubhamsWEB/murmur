@@ -96,8 +96,8 @@ does it and says so. From then on every part starts when it's scrolled to. Anoth
   before the home page played itself (`/#meetings` and so on) go there: `src/play/old-places.js`.
 - `src/Site.jsx` picks the page for an address, `src/Guide.jsx` and `src/FilmPage.jsx` draw the others, and
   `src/Parts.jsx` holds what every page shares.
-- `src/motion.js` holds the scroll motion. It writes a few numbers (`--page`, `--drawn`, `--grown`) for `src/styles.css`
-  to move things by. `index.html` puts `moving` on `<html>` before the page is drawn; without it (less motion asked for,
+- `src/motion.js` holds the scroll motion. It writes a few numbers (`--drawn`, `--grown`) on the parts they're for, and
+  `src/styles.css` moves things by them. Never on `<html>`: that styles the whole page again on every frame. `index.html` puts `moving` on `<html>` before the page is drawn; without it (less motion asked for,
   or no JavaScript) nothing is pinned and every scene is laid out in full.
 - `src/flocks.js` draws the starlings that gather into a voice (`/features/`), the flock at dusk and the stars in the
   footer, on canvases.

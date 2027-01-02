@@ -38,6 +38,7 @@ export class Player {
   /** Takes over its part of the page, and runs only while it can be seen. */
   attach(stage, el) {
     this.el = el;
+    this.key = el.querySelector("[data-key]");
     this.bird.attach(stage);
     this.eye = new IntersectionObserver(([entry]) => { this.watched = entry.isIntersecting; });
     this.eye.observe(stage);
@@ -108,7 +109,7 @@ export class Player {
   follow() {
     if (!this.line) return;
     const { starts, loud, who, from } = this.line, at = (this.clock.now - from) / 1000, now = Number(loud[Math.floor(at * 20)] ?? 0);
-    if (who === "murmur") this.bird.loud = now; else this.el.style.setProperty("--loud", (now / 9).toFixed(2));
+    if (who === "murmur") this.bird.loud = now; else this.key.style.setProperty("--loud", (now / 9).toFixed(2));
     let heard = 0;
     while (heard < starts.length && starts[heard] <= at + 0.05) heard += 1;
     if (heard !== this.state.heard) this.set({ heard });

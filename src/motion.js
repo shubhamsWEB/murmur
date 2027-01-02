@@ -21,6 +21,7 @@ export function usePageMotion() {
     const $$ = (selector) => [...document.querySelectorAll(selector)];
 
     const bar = $(".bar");
+    const line = $(".progress");
     const flight = $(".flight");
     const voice = $(".voice");
     const skies = $$(".on-marsh");
@@ -35,12 +36,15 @@ export function usePageMotion() {
     let gone = false;
     let width = window.innerWidth;
     let was = window.scrollY;
+    let read = "";
 
     const tick = (now) => {
       const vh = window.innerHeight;
       const time = still ? 8 : now / 1000;
       const scrolled = window.scrollY;
-      root.style.setProperty("--page", clamp(scrolled / Math.max(1, root.scrollHeight - vh)).toFixed(4));
+      // Written on the line itself: a number on <html> would have the whole page styled again on every frame.
+      const along = clamp(scrolled / Math.max(1, root.scrollHeight - vh)).toFixed(4);
+      if (line && along !== read) { read = along; line.style.transform = `scaleX(${along})`; }
 
       // On a phone the bar gets out of the way going down the page, and comes back going up.
       if (Math.abs(scrolled - was) > 6) { bar.classList.toggle("tucked", scrolled > was && scrolled > 240); was = scrolled; }

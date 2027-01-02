@@ -58,7 +58,7 @@ kbd { font: 500 14px/1 var(--sans); display: inline-grid; place-items: center; m
 .chips button:hover, .chips button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
 
 /* The bar: ink on paper, white over the marsh. */
-.progress { position: fixed; z-index: 60; top: 0; left: 0; height: 2px; width: 100%; background: var(--coral); transform: scaleX(var(--page, 0)); transform-origin: 0 0; }
+.progress { position: fixed; z-index: 60; top: 0; left: 0; height: 2px; width: 100%; background: var(--coral); transform: scaleX(0); transform-origin: 0 0; will-change: transform; }
 .bar { position: fixed; z-index: 50; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 28px; padding: 16px var(--pad); transition: color 0.3s; }
 .bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--paper) 55%, transparent); transition: opacity 0.3s; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 19px; letter-spacing: -0.02em; text-decoration: none; }
