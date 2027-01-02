@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { art } from "../Parts";
+import { opened } from "../picture";
 
 // Live mode's starling, as the app shows it since 1.13 (murmur-app: Sources/VoiceKit/LiveMascot.swift): its four moves,
 // the app's own frames (Resources/Mascot) packed ten to a row, over a light in the state's colour. The measurements are
@@ -32,7 +33,7 @@ function Bird({ move }) {
     let frame = 0, now = { move: wanted.current, began: performance.now() }, before = null;
     const draw = ({ move: m, began }, time, solid) => {
       const sheet = sheets[m];
-      if (!sheet?.complete || !sheet.naturalWidth) return false;
+      if (!sheet) return false;
       const i = still.matches ? (m === "done" ? moves.done[0] - 1 : 0) : frameAt(m, time - began);
       paper.globalAlpha = solid;
       paper.drawImage(sheet, (i % ROW) * WIDE, Math.floor(i / ROW) * TALL, WIDE, TALL, 0, 0, WIDE, TALL);
@@ -54,7 +55,7 @@ function Bird({ move }) {
     const near = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       near.disconnect();
-      for (const m of Object.keys(moves)) { sheets[m] = new Image(); sheets[m].src = art(`bird/${m}`); }
+      for (const m of Object.keys(moves)) opened(art(`bird/${m}`)).then((sheet) => { sheets[m] = sheet; }, () => {});
     }, { rootMargin: "900px" });
     const seen = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);

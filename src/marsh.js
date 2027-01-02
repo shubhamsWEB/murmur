@@ -1,4 +1,5 @@
 import { mix, part, smooth } from "./flocks";
+import { opened } from "./picture";
 
 const art = (name) => `${import.meta.env.BASE_URL}art/${name}.webp`;
 
@@ -14,12 +15,8 @@ export function marshPainter() {
   function load() {
     if (asked) return;
     asked = true;
-    for (const name of names) {
-      const img = new Image();
-      img.src = art(name);
-      // As a bitmap it's decoded once, here, and not again while you scroll.
-      img.decode().then(() => (window.createImageBitmap ? createImageBitmap(img) : img)).then((picture) => { pictures[name] = picture; }, () => {});
-    }
+    // Each is opened once, here, and not again while you scroll.
+    for (const name of names) opened(art(name)).then((picture) => { pictures[name] = picture; }, () => {});
   }
 
   // The layers fill a 16:9 frame that always covers the screen and stands on its bottom edge. `top` is where a layer
