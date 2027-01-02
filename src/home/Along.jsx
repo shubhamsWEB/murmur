@@ -7,7 +7,7 @@ import { Starling } from "./Key";
 const spots = [
   ["#top .key", 0.87], ["#later .key", 0.87], ["#languages .key", 0.87], ["#privacy .key", 0.87],
   ["#live .torn", 0.5], ["#live .torn.up", 0.12], ["#install .torn", 0.86], ["#install h2", "it"], ["#install .torn.up", 0.88],
-  [".before details", 0.9], [".before details:nth-child(4)", 0.82], [".foot .torn", 0.9], [".foot h2", "hi"], [".foot-end", 0.84],
+  [".before details", 0.9], [".before details:nth-child(4)", 0.82], [".foot .torn", 0.9], [".foot h2", "hi"], ["#foot-guides", 0.6], [".foot-end", 0.84],
 ];
 
 /** The starling between one part and the next. With less motion asked for, every part just has its own. */

@@ -3,7 +3,7 @@ import { Sheet } from "./drawings";
 
 // What every part that plays is made of: the key, and the starling.
 
-const MOVES = ["idle", "talk", "listen", "think", "done", "fly"];
+const MOVES = ["idle", "talk", "listen", "think", "done", "step", "fly"];
 
 /** The starling, moved by play/starling.js: its pictures, its shadow and what it sometimes carries. */
 export const Starling = ({ load = <Sheet small /> }) => (

@@ -1,6 +1,8 @@
+import { Aloft } from "./aloft";
 import { Clock } from "./clock";
 import { show } from "./show";
-import { Starling, WINGS } from "./starling";
+import { solid } from "./solid";
+import { bump, Starling, WINGS } from "./starling";
 
 // There's one starling on the page, and it comes along with its visitor. Every part has a bird to play with, but only the
 // one where it is shows; from each to the next it flies, here. On the way it may sit on a key, on torn paper, on a line or
@@ -8,9 +10,11 @@ import { Starling, WINGS } from "./starling";
 // and lands when things slow down.
 //
 // It sets off from where it's seen in the window, so no scrolling carries it out of sight, and comes down in the page, so
-// it lands exactly where it means to. `x` and `y` are where it is in the window while it's in the air.
+// it lands exactly where it means to. `x` and `y` are where it is in the window while it's in the air, and `z` how far out
+// of the page.
 
-const UNDER_THE_BAR = 112, AT_THE_FOOT = 14;   // how near the window's top and bottom its feet may be
+const UNDER_THE_BAR = 112, AT_THE_FOOT = 14;   // how near the window's top and bottom its feet may be while the page moves
+const THE_BAR = 66, TALL = 228;                // how far down the bar covers what's under it, and how tall it stands at size 1
 const FAST = 1300;                             // px a second: too fast to land
 const READY = 130;                             // it crouches before it leaves, in ms
 const LEAVES = 130;                            // it's off this long before a place goes out of sight, in ms
@@ -63,7 +67,7 @@ class Along {
   start(layer, spots) {
     this.clock = new Clock();
     const bird = new Starling({ perch: () => [bird.x, bird.y] }, this.clock);
-    Object.assign(this, { layer, bird, trip: null, lent: false, last: 0, passed: [], pace: 0, lately: 0, rested: 0, stood: 0, x: 0, y: 0, vx: 0, vy: 0, turn: 1, beat: 0, aloft: 0, looks: 0 });
+    Object.assign(this, { layer, bird, trip: null, lent: false, last: 0, passed: [], pace: 0, lately: 0, rested: 0, stood: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, turn: 1, beat: 0, aloft: 0, looks: 0 });
     bird.attach(layer);
     this.own = new Map([...show.parts].map((part) => [part, new Own(part)]));
     this.zoom = () => [...show.parts][0]?.bird.zoom ?? 1;
@@ -118,9 +122,10 @@ class Along {
    * on for about a third of a second's worth, whatever the time. */
   soon({ y }, ms) { return y - (this.pace * (Math.abs(this.pace) < this.lately * 0.92 ? Math.min(340, ms) : ms)) / 1000; }
 
-  /** Whether a place is in sight, and still will be in that many ms. */
+  /** Whether a place is in sight, and still will be in that many ms. Once the page stands still, all of it must be: its
+   * head clear of the bar at the top. */
   fits(at, ms) {
-    const spare = this.rested > RESTED ? 60 : 0, least = UNDER_THE_BAR - spare, most = window.innerHeight - AT_THE_FOOT + spare, soon = this.soon(at, ms);
+    const still = this.rested > RESTED, least = still ? THE_BAR + at.size * TALL : UNDER_THE_BAR, most = window.innerHeight - (still ? 0 : AT_THE_FOOT), soon = this.soon(at, ms);
     return soon > least && soon < most && at.y > least - 40 && at.y < most + 60;
   }
 
@@ -176,7 +181,7 @@ class Along {
       if (show.now !== place.part) own.toPerch();   // that's where it'll be when it comes back
       [this.x, this.y] = [bird.x, bird.y];
     } else [this.x, this.y] = [bird.x - window.scrollX, bird.y - window.scrollY];
-    Object.assign(this, { turn: bird.left ? -1 : 1, aloft: 0, beat: 0 });
+    Object.assign(this, { turn: bird.left ? -1 : 1, airborne: 0, beat: 0, z: 0, vz: 0 });
     return { x: this.x, y: this.y, size: bird.size, moving: false };
   }
 
@@ -195,20 +200,21 @@ class Along {
     const from = this.leave();
     Object.assign(this, { place: null, trip: null, vx: from.vx ?? 0, vy: from.moving ? from.vy : -260 * limit(1 - Math.abs(this.pace) / 900, 0, 1) });
     this.bird.air = true;
+    this.bird.aloft ??= new Aloft(this.bird.left);
   }
 
   /** Lends it out, for the reminder. Says where in the window it was. */
   lend() {
     const { x, y, size } = this.leave();
     Object.assign(this, { lent: true, place: null, trip: null });
-    Object.assign(this.bird, { hidden: true, air: false, wing: null });
+    Object.assign(this.bird, { hidden: true, air: false, wing: null, aloft: null });
     this.bird.draw();
     return { x, y, size, left: this.bird.left };
   }
   /** And gets it back from there. */
   back({ x, y, size, left }) {
-    Object.assign(this, { lent: false, x, y, vx: left ? -120 : 120, vy: -300, turn: left ? -1 : 1, aloft: 0, beat: 0 });
-    Object.assign(this.bird, { hidden: false, air: true, size, left });
+    Object.assign(this, { lent: false, x, y, z: 0, vx: left ? -120 : 120, vy: -300, vz: 300, turn: left ? -1 : 1, airborne: 0, beat: 0 });
+    Object.assign(this.bird, { hidden: false, air: true, aloft: new Aloft(left), size, left });
   }
 
   /** Stays where it sits when the page changes under it: a question opens further up, the window gets another size. */
@@ -217,7 +223,9 @@ class Along {
   /** Draws it where it is, in the window or in the page. */
   put(inWindow) {
     this.layer.classList.toggle("in-window", inWindow);
-    Object.assign(this.bird, { x: this.x + (inWindow ? 0 : window.scrollX), y: this.y + (inWindow ? 0 : window.scrollY) });
+    this.layer.classList.toggle("above", Boolean(this.bird.aloft));
+    this.bird.room = this.zoom();
+    Object.assign(this.bird, { x: this.x + (inWindow ? 0 : window.scrollX), y: this.y + (inWindow ? 0 : window.scrollY), z: this.z });
   }
 
   /** Its way through the air to where it's going, which may move meanwhile. */
@@ -225,8 +233,8 @@ class Along {
     const { bird, trip, place } = this, to = place.where();
     trip.t += ms;
     if (trip.t < trip.wait) {
-      // Getting ready, on the spot.
-      if (Math.abs(to.x - this.x) > 30) bird.left = to.x < this.x;
+      // Getting ready, on the spot. In the round it turns once it's in the air.
+      if (Math.abs(to.x - this.x) > 30 && !solid.ready) bird.left = to.x < this.x;
       bird.wing = trip.t < trip.wait / 2 ? WINGS.crouch : WINGS.open;
       [this.x, this.y] = [trip.foot.x - window.scrollX, trip.foot.y - window.scrollY];
       this.turned(ms);
@@ -240,44 +248,50 @@ class Along {
       const swing = (from.x > window.innerWidth / 2 ? -1 : 1) * (Math.abs(dx) < 180 ? 420 : 90) * wide;
       const start = from.moving ? [from.vx, from.vy] : [(dx / s) * 0.45 + swing, -430 * wide * limit(1 - Math.abs(this.pace) / 1000, 0, 1)];
       Object.assign(trip, { from, start, long, end: [(dx / s) * 0.22, 120 + Math.max(0, dy / s) * 0.12], t: trip.wait });
+      // And out of the page, the further the longer its way, and back into it.
+      Object.assign(trip, { z: [this.z, this.vz], out: Math.max(0, limit(70 + Math.hypot(dx, dy) * 0.32, 100, 250) * this.zoom() - this.z * 0.8) });
+      bird.aloft ??= new Aloft(bird.left);
     }
-    const u = Math.min(1, (trip.t - trip.wait) / trip.long), s = trip.long / 1000, { from, start, end } = trip, was = [this.x, this.y];
+    const u = Math.min(1, (trip.t - trip.wait) / trip.long), s = trip.long / 1000, { from, start, end } = trip, was = [this.x, this.y, this.z];
     const way = (a, v, b, w) => (2 * u ** 3 - 3 * u * u + 1) * a + (u ** 3 - 2 * u * u + u) * v * s + (3 * u * u - 2 * u ** 3) * b + (u ** 3 - u * u) * w * s;
     [this.x, this.y] = [way(from.x, start[0], to.x, end[0]), way(from.y, start[1], to.y, end[1])];
-    if (u > 0) [this.vx, this.vy] = [((this.x - was[0]) / ms) * 1000, ((this.y - was[1]) / ms) * 1000];
-    bird.size = between(from.size, to.size, smooth(u)) * (1 + 0.24 * Math.sin(Math.PI * u));
+    this.z = Math.max(0, way(trip.z[0], trip.z[1], 0, 0) + trip.out * bump(u));
+    if (u > 0) [this.vx, this.vy, this.vz] = [this.x, this.y, this.z].map((v, i) => ((v - was[i]) / ms) * 1000);
+    bird.size = between(from.size, to.size, smooth(u)) * (solid.ready ? 1 : 1 + 0.24 * Math.sin(Math.PI * u));
     const left = trip.long * (1 - u);
-    this.hold(this.vx, this.vy + this.pace, ms, left);
+    bird.aloft.step(ms, { x: this.vx, y: this.vy + this.pace, z: this.vz, toGo: left, left: to.left });
+    if (!solid.ready) this.hold(this.vx, this.vy + this.pace, ms, left);
     if (left < 150) bird.left = to.left;
     this.turned(ms);
     if (u === 1) this.settle(to); else this.put(u < 0.5);
   }
 
-  /** Flies along in the window, from side to side as the page goes by. */
+  /** Flies along in the window, round and round as the page goes by: across it near you, and back further off. */
   follow(ms) {
-    const { bird, pace } = this, s = ms / 1000, { innerWidth: wide, innerHeight: tall } = window;
-    const x = wide * (0.5 + 0.28 * Math.sin(window.scrollY / 420)), y = tall * (0.47 + limit(pace / 12000, -0.13, 0.13));
-    this.vx += (26 * (x - this.x) - 8.4 * this.vx) * s;
-    this.vy += (26 * (y - this.y) - 8.4 * this.vy) * s;
-    this.x += this.vx * s;
-    this.y += this.vy * s;
-    bird.size += (0.5 * this.zoom() - bird.size) * Math.min(1, ms / 220);
-    this.hold(this.vx, this.vy + pace, ms, Infinity);
+    const { bird, pace } = this, s = ms / 1000, { innerWidth: wide, innerHeight: tall } = window, round = window.scrollY / 420;
+    const to = { x: wide * (0.5 + 0.28 * Math.sin(round)), y: tall * (0.47 + limit(pace / 12000, -0.13, 0.13)), z: (115 + 110 * Math.cos(round)) * this.zoom() };
+    for (const [at, speed] of [["x", "vx"], ["y", "vy"], ["z", "vz"]]) {
+      this[speed] += (26 * (to[at] - this[at]) - 8.4 * this[speed]) * s;
+      this[at] += this[speed] * s;
+    }
+    bird.size += ((solid.ready ? 0.44 : 0.5) * this.zoom() - bird.size) * Math.min(1, ms / 220);
+    bird.aloft.step(ms, { x: this.vx, y: this.vy + pace, z: this.vz });
+    if (!solid.ready) this.hold(this.vx, this.vy + pace, ms, Infinity);
     this.turned(ms);
     this.put(true);
   }
 
-  /** How it holds itself in the air, by how it moves over the page: beats its wings to go up and along, and coasts on the
-   * way down. `left`: ms to go. */
+  /** Where it can't be in the round (aloft.js), its picture, by how it moves over the page: beating its wings to go up and
+   * along, and coasting on the way down. `left`: ms to go. */
   hold(vx, vy, ms, left) {
     const { bird } = this;
-    this.aloft += ms;
+    this.airborne += ms;
     if (Math.abs(vx) > 60) bird.left = vx < 0;
-    const coasts = vy > 320 && this.aloft % 820 > 330;
+    const coasts = vy > 320 && this.airborne % 820 > 330;
     if (left < 60) bird.wing = WINGS.reach;
     else if (left < 165) bird.wing = WINGS.flare;
-    else if (this.aloft < 80) bird.wing = WINGS.leap;
-    else if (coasts) { bird.wing = vy > 950 ? WINGS.dive : this.aloft % 300 < 150 ? WINGS.glide : WINGS.droop; this.beat = 6; }
+    else if (this.airborne < 80) bird.wing = WINGS.leap;
+    else if (coasts) { bird.wing = vy > 950 ? WINGS.dive : this.airborne % 300 < 150 ? WINGS.glide : WINGS.droop; this.beat = 6; }
     else { this.beat += ms * (vy < -150 ? 0.038 : 0.031); bird.wing = Math.floor(this.beat) % WINGS.beat; }
     const slope = (Math.atan2(vy, Math.max(240, Math.abs(vx))) * 180) / Math.PI;
     const tilt = left < 165 ? 0 : limit(slope * 0.42, -24, bird.wing === WINGS.dive ? 14 : 28) * (bird.left ? -1 : 1);
@@ -293,9 +307,9 @@ class Along {
   /** It's there. On a part's perch the part's own bird takes over. */
   settle(to) {
     const { bird, place, clock } = this, own = place.part?.bird, now = this.last > 0;
-    Object.assign(this, { trip: null, stood: 0, x: to.x, y: to.y });
+    Object.assign(this, { trip: null, stood: 0, x: to.x, y: to.y, z: 0, vz: 0 });
     this.put(false);
-    Object.assign(bird, { size: to.size, left: to.left, air: false, tilt: 0, wing: null, turned: null, landed: now ? clock.now : -1e6, hidden: Boolean(own) });
+    Object.assign(bird, { size: to.size, left: to.left, air: false, aloft: null, tilt: 0, wing: null, turned: null, landed: now ? clock.now : -1e6, hidden: Boolean(own) });
     bird.do("idle");
     if (!own) return;
     own.hidden = false;
