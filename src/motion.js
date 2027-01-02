@@ -12,8 +12,24 @@ const pinned = (el) => {
 };
 const onScreen = ({ top, bottom }) => top < window.innerHeight && bottom > 0;
 
+/** Fetches each painting well before its place is on the screen. loading="lazy" does that by itself, except inside another
+ * page's frame: there it waits until the place can be seen, and the painting pops in while you scroll. */
+function usePaintingsAhead() {
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return undefined;
+    // `root: document`, and not left out: in a frame, a margin only counts around the frame's own page.
+    const near = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) if (isIntersecting) { target.loading = "eager"; near.unobserve(target); }
+    }, { root: document, rootMargin: "250% 0px" });
+    const watch = () => document.querySelectorAll('.world img[loading="lazy"]').forEach((img) => near.observe(img));
+    if (document.readyState === "complete") watch(); else window.addEventListener("load", watch, { once: true });
+    return () => { window.removeEventListener("load", watch); near.disconnect(); };
+  }, []);
+}
+
 /** Runs every page's motion. */
 export function usePageMotion() {
+  usePaintingsAhead();
   useEffect(() => {
     const root = document.documentElement;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
